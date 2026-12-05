@@ -52,8 +52,11 @@ pub(super) struct Search<'a> {
     heuristic: Vec<u64>,
     heap: BinaryHeap<Reverse<(usize, u64, usize, u64)>>,
     // Each undirected grid edge is collision-tested only once, across both axes.
-    edges: Vec<Option<Option<usize>>>,
+    edges: Vec<Option<Option<(usize, u64)>>>,
     crossing_free: bool,
+    soft_edges: bool,
+    remaining: usize,
+    congestion: Option<super::super::congestion::Indexed>,
     pending: Vec<Vec<Point>>,
     emitted: BTreeSet<Vec<(u64, u64)>>,
 }
@@ -66,12 +69,34 @@ impl<'a> Search<'a> {
         gap: f64,
         crossing_free: bool,
     ) -> Self {
+        Self::with_mode(d, index, boxes, previous, gap, crossing_free, false)
+    }
+    pub(super) fn avoiding_nodes(
+        d: &Diagram,
+        index: usize,
+        boxes: &[BoxNode],
+        previous: &'a [Route],
+    ) -> Self {
+        Self::with_mode(d, index, boxes, previous, 32.0, false, true)
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn with_mode(
+        d: &Diagram,
+        index: usize,
+        boxes: &[BoxNode],
+        previous: &'a [Route],
+        gap: f64,
+        crossing_free: bool,
+        soft_edges: bool,
+    ) -> Self {
         let r = &d.relations[index];
         let from = boxes.iter().position(|b| b.has_endpoint(&r.from)).unwrap();
         let to = boxes.iter().position(|b| b.has_endpoint(&r.to)).unwrap();
         let check = Obstacles::new(boxes, from, to);
-        let starts = docks(d, index, boxes, from, to, true, previous, &check, gap);
-        let ends = docks(d, index, boxes, to, from, false, previous, &check, gap);
+        let check = if soft_edges { check.indexed() } else { check };
+        let hard_edges = if soft_edges { &[][..] } else { previous };
+        let starts = docks(d, index, boxes, from, to, true, hard_edges, &check, gap);
+        let ends = docks(d, index, boxes, to, from, false, hard_edges, &check, gap);
         let (mut xs, mut ys) = (Vec::new(), Vec::new());
         // A single canonical track on each side of an obstacle. Smaller gaps
         // get their own midpoint rather than multiple arbitrary pixel offsets.
@@ -80,7 +105,7 @@ impl<'a> Search<'a> {
             xs.extend([b.x - clearance, b.x + b.width + clearance]);
             ys.extend([b.y - clearance, b.y + b.height + clearance]);
         }
-        for r in previous {
+        for r in hard_edges {
             for p in &r.points {
                 xs.extend([p.x - clearance, p.x + clearance]);
                 ys.extend([p.y - clearance, p.y + clearance]);
@@ -112,6 +137,18 @@ impl<'a> Search<'a> {
             heap: BinaryHeap::new(),
             edges: Vec::new(),
             crossing_free,
+            soft_edges,
+            remaining: if !soft_edges {
+                usize::MAX
+            } else if previous.is_empty() {
+                150_000
+            } else {
+                // Congestion is optional quality work. If it consumes this
+                // budget, retry node-only search rather than drawing through
+                // a table or spending unbounded time optimizing crossings.
+                12_000
+            },
+            congestion: soft_edges.then(|| super::super::congestion::Indexed::new(previous)),
             pending: Vec::new(),
             emitted: BTreeSet::new(),
         };
@@ -124,9 +161,36 @@ impl<'a> Search<'a> {
         search.parent = vec![usize::MAX; n * 4];
         search.root = vec![0; n * 4];
         search.edges = vec![None; n * 2];
+        let goal_bounds = search.ends.iter().fold(
+            (
+                f64::INFINITY,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                f64::NEG_INFINITY,
+            ),
+            |(l, t, r, b), e| {
+                (
+                    l.min(e.stub.x),
+                    t.min(e.stub.y),
+                    r.max(e.stub.x),
+                    b.max(e.stub.y),
+                )
+            },
+        );
         search.heuristic = (0..n)
             .map(|v| {
                 let p = search.point(v);
+                if soft_edges {
+                    let (l, t, r, b) = goal_bounds;
+                    // Weighted A* deliberately trades exact optimality for a
+                    // bounded, useful path on large dense diagrams.
+                    return units(
+                        1.5 * ((l - p.x).max(0.0)
+                            + (p.x - r).max(0.0)
+                            + (t - p.y).max(0.0)
+                            + (p.y - b).max(0.0)),
+                    );
+                }
                 search
                     .ends
                     .iter()
@@ -149,7 +213,12 @@ impl<'a> Search<'a> {
             let heading = direction(s.port, s.stub);
             let v = search.at(s.stub);
             let state = v * 4 + heading;
-            let cost = (0, units(manhattan(s.port, s.stub)));
+            let penalty = if soft_edges {
+                super::super::congestion::penalty(s.port, s.stub, previous)
+            } else {
+                0.0
+            };
+            let cost = (0, units(manhattan(s.port, s.stub) + penalty));
             if cost < search.distance[state] {
                 search.distance[state] = cost;
                 search.root[state] = i;
@@ -161,8 +230,7 @@ impl<'a> Search<'a> {
         search
     }
     fn at(&self, p: Point) -> usize {
-        self.ys.binary_search_by(|y| y.total_cmp(&p.y)).unwrap() * self.xs.len()
-            + self.xs.binary_search_by(|x| x.total_cmp(&p.x)).unwrap()
+        coordinate(&self.ys, p.y) * self.xs.len() + coordinate(&self.xs, p.x)
     }
     fn point(&self, v: usize) -> Point {
         Point {
@@ -184,26 +252,54 @@ impl<'a> Search<'a> {
         path.reverse();
         simplify(path)
     }
-    fn edge(&mut self, v: usize, next: usize, axis: usize) -> Option<usize> {
+    fn edge(&mut self, v: usize, next: usize, axis: usize) -> Option<(usize, u64)> {
         let key = v.min(next) * 2 + axis;
         if let Some(cached) = self.edges[key] {
             return cached;
         }
         let (p, q) = (self.point(v), self.point(next));
-        let result = if self.check.clear_segments(&[p, q], self.previous) {
+        let hard_edges = if self.soft_edges {
+            &[][..]
+        } else {
+            self.previous
+        };
+        let result = if !self.check.clear_segments(&[p, q], hard_edges) {
+            None
+        } else if self.soft_edges {
+            Some((0, units(self.congestion.as_ref().unwrap().penalty(p, q))))
+        } else {
             let count = self
                 .previous
                 .iter()
                 .flat_map(|r| r.points.windows(2))
                 .filter(|r| geometry::crosses(p, q, r[0], r[1]))
                 .count();
-            (!self.crossing_free || count == 0).then_some(count)
-        } else {
-            None
+            (!self.crossing_free || count == 0).then_some((count, 0))
         };
         self.edges[key] = Some(result);
         result
     }
+}
+fn coordinate(values: &[f64], value: f64) -> usize {
+    // Track deduplication coalesces near-equal floats. Docks still hold the
+    // original coordinate, so an exact binary search can legitimately miss.
+    values
+        .binary_search_by(|v| v.total_cmp(&value))
+        .unwrap_or_else(|i| {
+            if i > 0 && (values[i - 1] - value).abs() < 1e-6 {
+                i - 1
+            } else {
+                i
+            }
+        })
+}
+
+#[test]
+fn coalesced_tracks_keep_their_dock_indices() {
+    let tracks = [0.0, 100.0, 200.0];
+    assert_eq!(coordinate(&tracks, 100.0 + 1e-12), 1);
+    assert_eq!(coordinate(&tracks, 200.0 + 1e-12), 2);
+    assert_eq!(coordinate(&tracks, 100.0 - 1e-12), 1);
 }
 impl Iterator for Search<'_> {
     type Item = Vec<Point>;
@@ -216,11 +312,22 @@ impl Iterator for Search<'_> {
                     .collect();
                 if simple(&path)
                     && self.emitted.insert(key)
-                    && self.check.clear(&path, self.previous)
+                    && if self.soft_edges {
+                        // Short elbows are an aesthetic constraint, not a node
+                        // collision. Rejecting them can discard EVERY goal path
+                        // even though the graph found a safe corridor.
+                        self.check.clear_segments(&path, &[])
+                    } else {
+                        self.check.clear(&path, self.previous)
+                    }
                 {
                     return Some(path);
                 }
             }
+            if self.remaining == 0 {
+                return None;
+            }
+            self.remaining -= 1;
             let Reverse((crossings, _, state, cost)) = self.heap.pop()?;
             if (crossings, cost) != self.distance[state] {
                 continue;
@@ -252,10 +359,13 @@ impl Iterator for Search<'_> {
                 if (crossings, cost.saturating_add(length)) >= self.distance[target] {
                     continue;
                 }
-                let Some(added) = self.edge(v, next, axis) else {
+                let Some((added, penalty)) = self.edge(v, next, axis) else {
                     continue;
                 };
-                let candidate = (crossings + added, cost.saturating_add(length));
+                let candidate = (
+                    crossings + added,
+                    cost.saturating_add(length).saturating_add(penalty),
+                );
                 if candidate < self.distance[target] {
                     self.distance[target] = candidate;
                     self.parent[target] = state;
@@ -278,7 +388,7 @@ fn units(length: f64) -> u64 {
     (length * 100.0).round() as u64
 }
 
-pub(super) fn simple(points: &[Point]) -> bool {
+pub(in crate::route) fn simple(points: &[Point]) -> bool {
     if points.windows(3).any(|p| {
         (p[1].x - p[0].x) * (p[2].x - p[1].x) + (p[1].y - p[0].y) * (p[2].y - p[1].y) < -1e-6
     }) {

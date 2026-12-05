@@ -8,6 +8,7 @@ use crate::{
 pub(super) struct Obstacles {
     solids: Vec<BoxNode>,
     outlines: Vec<(f64, f64, f64, f64)>,
+    index: Option<super::spatial::Index>,
 }
 
 impl Obstacles {
@@ -15,6 +16,7 @@ impl Obstacles {
         let mut result = Self {
             solids: Vec::new(),
             outlines: Vec::new(),
+            index: None,
         };
         let inside = |i: usize, n: &BoxNode| {
             let b = &boxes[i];
@@ -98,6 +100,14 @@ impl Obstacles {
         }
         result
     }
+    pub(super) fn indexed(mut self) -> Self {
+        self.index = Some(super::spatial::Index::new(
+            self.solids
+                .iter()
+                .map(|n| (n.x, n.y, n.x + n.width, n.y + n.height)),
+        ));
+        self
+    }
     pub(super) fn clear(&self, points: &[Point], previous: &[Route]) -> bool {
         if points
             .windows(2)
@@ -111,14 +121,26 @@ impl Obstacles {
     // needs the minimum segment length check above.
     pub(super) fn clear_segments(&self, points: &[Point], previous: &[Route]) -> bool {
         points.windows(2).all(|p| {
-            !self
-                .solids
+            !self.index.as_ref().map_or_else(
+                || {
+                    self.solids
+                        .iter()
+                        .any(|n| geometry::intersection(p[0], p[1], n))
+                },
+                |index| {
+                    index
+                        .query(
+                            p[0].x.min(p[1].x),
+                            p[0].y.min(p[1].y),
+                            p[0].x.max(p[1].x),
+                            p[0].y.max(p[1].y),
+                        )
+                        .any(|i| geometry::intersection(p[0], p[1], &self.solids[i]))
+                },
+            ) && self
+                .outlines
                 .iter()
-                .any(|n| geometry::intersection(p[0], p[1], n))
-                && self
-                    .outlines
-                    .iter()
-                    .all(|&edge| clearance::away(p[0], p[1], edge))
+                .all(|&edge| clearance::away(p[0], p[1], edge))
         }) && geometry::route_is_clear(points, &[], previous)
             && points.windows(2).all(|p| {
                 previous.iter().all(|r| {

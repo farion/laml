@@ -158,6 +158,7 @@ pub(super) fn build(
         }
         let mut route = Route {
             source_line: m.line,
+            relaxed: false,
             points: path.into_iter().map(|(x, y)| Point { x, y }).collect(),
             qualifiers: vec![],
             bridges: vec![],

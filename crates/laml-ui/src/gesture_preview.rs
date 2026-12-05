@@ -11,6 +11,7 @@ pub fn draft_route(preview: &Preview, relation: &RelationDecl) -> Route {
     let (color, width, font_size) = laml::route::relation_style(relation, &preview.styles);
     Route {
         source_line: 0,
+        relaxed: false,
         points: vec![],
         qualifiers: vec![],
         bridges: vec![],

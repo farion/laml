@@ -135,7 +135,7 @@ fn parallel_routes_render_as_distinct_paths() {
 }
 
 #[test]
-fn impossible_requested_label_mode_fails_at_layout_line_without_image() {
+fn impossible_requested_label_mode_preserves_label_with_best_effort_routing() {
     let dir = temp_dir();
     let source = dir.join("label-failure.laml");
     let output = dir.join("label-failure.svg");
@@ -147,9 +147,13 @@ fn impossible_requested_label_mode_fails_at_layout_line_without_image() {
         .args(["build", source.to_str().unwrap(), output.to_str().unwrap()])
         .output()
         .unwrap();
-    assert!(!result.status.success());
-    assert!(String::from_utf8_lossy(&result.stderr).contains(".laml:6:"));
-    assert!(!output.exists());
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let svg = fs::read_to_string(&output).unwrap();
+    assert!(svg.contains(label));
     fs::remove_dir_all(dir).unwrap();
 }
 

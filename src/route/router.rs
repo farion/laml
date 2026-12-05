@@ -5,15 +5,17 @@ use super::{
 };
 use crate::{geometry::BoxNode, styles::StyleSheet, syntax::Diagram};
 
-fn furthest_failure(stable: RouteError, alternative: RouteError) -> RouteError {
-    if alternative.line > stable.line {
-        alternative
-    } else {
-        stable
-    }
-}
+use super::diagnostics::furthest_failure;
 
 pub fn route(
+    diagram: &Diagram,
+    boxes: &[BoxNode],
+    sheet: &StyleSheet,
+) -> Result<Vec<Route>, RouteError> {
+    checked(diagram, boxes, sheet).or_else(|_| super::fallback::route(diagram, boxes, sheet))
+}
+
+pub(super) fn checked(
     diagram: &Diagram,
     boxes: &[BoxNode],
     sheet: &StyleSheet,
@@ -175,7 +177,10 @@ pub(super) fn route_in_order_mode(
         };
         let from = owner(&relation.from);
         let to = owner(&relation.to);
-        if from == to && (relation.from != boxes[from].id || relation.to != boxes[to].id) {
+        if !cache.best_effort
+            && from == to
+            && (relation.from != boxes[from].id || relation.to != boxes[to].id)
+        {
             return Err(RouteError {
                 line: relation.line,
                 message: format!(
@@ -203,12 +208,17 @@ pub(super) fn route_in_order_mode(
             .fold(24.0_f64, f64::max);
         let mut options = if let Some(seeds) = seeds {
             seeds.get(&relation.line).cloned().into_iter().collect()
+        } else if cache.best_effort
+            && from == to
+            && (relation.from != boxes[from].id || relation.to != boxes[to].id)
+        {
+            Vec::new()
         } else if from == to {
             let rank = diagram.relations[..index]
                 .iter()
                 .filter(|r| r.from == relation.from && r.to == relation.to)
                 .count();
-            if rank >= 4 {
+            if rank >= 4 && !cache.best_effort {
                 return Err(RouteError {
                     line: relation.line,
                     message: format!(
@@ -289,7 +299,6 @@ pub(super) fn route_in_order_mode(
             })
         });
         let placement = label_rule.map_or(diagram.settings.relation_label, |rule| rule.placement);
-        let label_line = label_rule.map_or(relation.line, |rule| rule.line);
         let mut choice = None;
         let mut label_error = None;
         let extra: Box<dyn Iterator<Item = Vec<super::Point>> + '_> =
@@ -315,7 +324,9 @@ pub(super) fn route_in_order_mode(
                 )
             };
         let contours = super::orthogonal::Contours::new(&boxes[from], &boxes[to]);
-        for mut points in options.into_iter().chain(extra) {
+        // The final pass must stay bounded even on very dense schemas.
+        let budget = if cache.best_effort { 64 } else { usize::MAX };
+        for mut points in options.into_iter().chain(extra).take(budget) {
             if cache.corridor && cache.crossing_free && super::corridor::crosses(&points, &routed) {
                 continue;
             }
@@ -428,39 +439,25 @@ pub(super) fn route_in_order_mode(
             choice = Some((points, qualifier_boxes, label, end_labels, label_gap, plan));
             break;
         }
+        let relaxed = choice.is_none() && cache.best_effort;
+        if relaxed {
+            choice = Some(super::fallback::choice(
+                diagram, index, boxes, &routed, sheet,
+            )?);
+        }
         let (points, qualifier_boxes, label, end_labels, label_gap, plan) =
             choice.ok_or_else(|| {
-                let label_failed = label_error.is_some();
-                let reason = label_error.unwrap_or_else(|| {
-                    if diagram.settings.allow_diagonal {
-                        "routing search found no acceptable path around nodes, other connections, and crossings"
-                    } else {
-                        "routing search found no acceptable orthogonal path around nodes, other connections, and crossings"
-                    }.into()
-                });
-                let identity = relation.name.as_deref().unwrap_or("unnamed");
-                let advice = if let Some(name) = relation.name.as_deref() {
-                    format!(
-                        "Increase the gap between the connected elements or set relation[{name}].source : side=left (or choose a suitable target side)"
-                    )
-                } else {
-                    "Increase the gap between the connected elements or name the relation to select its attachment sides".into()
-                };
-                RouteError {
-                    line: if label_failed && label_rule.is_some() {
-                        label_line
-                    } else {
-                        relation.line
-                    },
-                    message: format!(
-                        "relation '{identity}' ({} -> {}): {reason}. {advice}",
-                        relation.from, relation.to
-                    ),
-                }
+                super::diagnostics::no_path(
+                    relation,
+                    diagram.settings.allow_diagonal,
+                    label_error,
+                    label_rule.map(|rule| rule.line),
+                )
             })?;
         let new_bridges = plan.apply(&mut routed);
         routed.push(Route {
             source_line: relation.line,
+            relaxed,
             points,
             qualifiers: qualifier_boxes,
             bridges: new_bridges,
@@ -478,12 +475,11 @@ pub(super) fn route_in_order_mode(
         });
         cache.insert(rescue, &prefix, &routed);
     }
-    // Bridge/gap plans are already attached to their routes; restore source
-    // order before rendering or resolving relation attachments.
+    // Restore declaration order before resolving relation attachments.
     let mut indexed: Vec<_> = order.iter().copied().zip(routed).collect();
     indexed.sort_by_key(|(index, _)| *index);
     let mut routed: Vec<_> = indexed.into_iter().map(|(_, route)| route).collect();
-    attachments::route_attachments(diagram, boxes, sheet, &mut routed)?;
+    attachments::route_attachments_mode(diagram, boxes, sheet, &mut routed, cache.best_effort)?;
     Ok(routed)
 }
 

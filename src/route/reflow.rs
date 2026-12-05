@@ -1,5 +1,5 @@
 //! Shared compiler orchestration: expand automatic layout only after routing fails.
-use super::{Route, RouteError, route};
+use super::{Route, RouteError, router::checked as route};
 use crate::{
     geometry::{self, BoxNode},
     styles::StyleSheet,
@@ -32,15 +32,60 @@ pub fn place_and_route(
             }
         }
     }
-    let mut failure = match route(diagram, &boxes, sheet) {
-        Ok(routes) => return Ok((boxes, routes)),
-        Err(error) => error,
-    };
+    if let Ok(routes) = route(diagram, &boxes, sheet) {
+        return Ok((boxes, routes));
+    }
     if !matches!(
         diagram.settings.diagram_type,
         DiagramType::Generic | DiagramType::Package
     ) {
-        return Err(failure);
+        // Dense UML hubs need multiple lanes, not just another search through
+        // the same narrow gaps. Apply this only after checked routing fails;
+        // fixed containers/mandatory geometry are still checked by placement.
+        if matches!(
+            diagram.settings.diagram_type,
+            DiagramType::Class | DiagramType::Object
+        ) {
+            let degree = boxes
+                .iter()
+                .map(|b| {
+                    diagram
+                        .relations
+                        .iter()
+                        .map(|r| {
+                            usize::from(b.has_endpoint(&r.from))
+                                + usize::from(b.has_endpoint(&r.to))
+                        })
+                        .sum::<usize>()
+                })
+                .max()
+                .unwrap_or(0);
+            if degree > 8 {
+                let spacing = (degree as f64 * 8.0).min(128.0);
+                let expanded = if diagram.layout.is_empty()
+                    && boxes.iter().all(|b| !b.is_container && b.ports.is_empty())
+                {
+                    // Expand the established automatic arrangement instead of
+                    // asking the constraint solver to choose new separation
+                    // axes (which can flatten a large schema into one row).
+                    let scale = 1.0 + spacing / 256.0;
+                    let mut expanded = boxes.clone();
+                    for b in &mut expanded {
+                        let c = super::geometry::center(b);
+                        b.x = c.x * scale - b.width / 2.0;
+                        b.y = c.y * scale - b.height / 2.0;
+                    }
+                    Ok(expanded)
+                } else {
+                    geometry::place_with_spacing(diagram, sheet, spacing)
+                };
+                if let Ok(expanded) = expanded {
+                    let routes = super::fallback::route(diagram, &expanded, sheet)?;
+                    return Ok((expanded, routes));
+                }
+            }
+        }
+        return super::fallback::route(diagram, &boxes, sheet).map(|routes| (boxes, routes));
     }
     // Exponential expansion is deterministic. Resource limits prevent runaway
     // diagrams, not a small arbitrary number of allowed bends or crossings.
@@ -48,11 +93,9 @@ pub fn place_and_route(
         let Ok(boxes) = geometry::place_with_spacing(diagram, sheet, spacing) else {
             continue;
         };
-        match route(diagram, &boxes, sheet) {
-            Ok(routes) => return Ok((boxes, routes)),
-            Err(error) => failure = error,
+        if let Ok(routes) = route(diagram, &boxes, sheet) {
+            return Ok((boxes, routes));
         }
     }
-    failure.message.push_str(". Expanded path search and automatic spacing retries were exhausted; no proof of impossibility was established. Check mandatory endpoint/layout constraints.");
-    Err(failure)
+    super::fallback::route(diagram, &boxes, sheet).map(|routes| (boxes, routes))
 }

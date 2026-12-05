@@ -331,6 +331,7 @@ mod tests {
     fn perpendicular_center_crossing_belongs_to_later_route() {
         let first = Route {
             source_line: 0,
+            relaxed: false,
             points: vec![p(0.0, 100.0), p(200.0, 100.0)],
             qualifiers: vec![],
             bridges: vec![],
@@ -360,6 +361,7 @@ mod tests {
     fn bridge_arcs_do_not_cover_existing_end_text_or_qualifiers() {
         let mut first = Route {
             source_line: 0,
+            relaxed: false,
             points: vec![p(0.0, 100.0), p(200.0, 100.0)],
             qualifiers: vec![],
             bridges: vec![],
@@ -402,6 +404,7 @@ mod tests {
     fn close_to_endpoint_is_not_silently_bridged() {
         let first = Route {
             source_line: 0,
+            relaxed: false,
             points: vec![p(0.0, 100.0), p(200.0, 100.0)],
             qualifiers: vec![],
             bridges: vec![],

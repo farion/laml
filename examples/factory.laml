@@ -1,0 +1,1847 @@
+// factoryd | PostgreSQL 16+ | schema 74
+// One UML class per table; direct associations, no packages or aliases.
+settings {
+    type: class
+    direction: left-to-right
+    allow-diagonal: true
+    relation-label: near
+}
+semantics {
+    class projects(label="projects\nPK: id\nUQ: rowid"; style-classes=table) <<table>> {
+        @projects_rowid(style-classes=column) rowid: BIGINT
+        @projects_id(style-classes=pk) id: TEXT
+        @projects_revision(style-classes=column) revision: BIGINT
+        @projects_key(style-classes=column) key: TEXT
+        @projects_name(style-classes=column) name: TEXT
+        @projects_repository(style-classes=column) repository: TEXT
+        @projects_base_branch(style-classes=column) base_branch: TEXT
+        @projects_created_ms(style-classes=column) created_ms: BIGINT
+        @projects_deleted(style-classes=column) deleted: BOOLEAN
+        @projects_paused(style-classes=column) paused: BOOLEAN
+        @projects_max_sessions(style-classes=column) max_sessions: SMALLINT
+        @projects_mapping_kind(style-classes=column) mapping_kind: TEXT_NULL
+        @projects_mapping_runner(style-classes=column) mapping_runner: TEXT_NULL
+        @projects_logo_digest(style-classes=fk) logo_digest: TEXT_NULL
+        @projects_profile_toolchain(style-classes=column) profile_toolchain: TEXT
+        @projects_profile_start_command(style-classes=column) profile_start_command: TEXT
+        @projects_profile_test_command(style-classes=column) profile_test_command: TEXT
+        @projects_profile_provider_id(style-classes=column) profile_provider_id: TEXT
+        @projects_profile_model_id(style-classes=column) profile_model_id: TEXT
+        @projects_context_tokenizer(style-classes=column) context_tokenizer: TEXT_NULL
+        @projects_context_knowledge_tokens(style-classes=column) context_knowledge_tokens: BIGINT_NULL
+    }
+    class tickets(label="tickets\nPK: id\nUQ: rowid"; style-classes=table) <<table>> {
+        @tickets_rowid(style-classes=column) rowid: BIGINT
+        @tickets_id(style-classes=pk) id: TEXT
+        @tickets_project_id(style-classes=fk) project_id: TEXT
+        @tickets_revision(style-classes=column) revision: BIGINT
+        @tickets_key(style-classes=column) key: TEXT
+        @tickets_draft(style-classes=column) draft: BOOLEAN
+        @tickets_status(style-classes=column) status: TEXT
+        @tickets_title(style-classes=column) title: TEXT
+        @tickets_intent_title(style-classes=column) intent_title: TEXT_NULL
+        @tickets_intent_title_requested_ms(style-classes=column) intent_title_requested_ms: BIGINT_NULL
+        @tickets_prompt(style-classes=column) prompt: TEXT_NULL
+        @tickets_description(style-classes=column) description: TEXT
+        @tickets_acceptance_criteria(style-classes=column) acceptance_criteria: TEXT
+        @tickets_priority(style-classes=column) priority: SMALLINT
+        @tickets_execution_command(style-classes=fk) execution_command: TEXT_NULL
+        @tickets_requested_session(style-classes=fk) requested_session: TEXT_NULL
+        @tickets_session_prompt_request(style-classes=column) session_prompt_request: TEXT_NULL
+        @tickets_routing_note(style-classes=column) routing_note: TEXT
+        @tickets_created_ms(style-classes=column) created_ms: BIGINT
+        @tickets_updated_ms(style-classes=column) updated_ms: BIGINT
+    }
+    class requests(label="requests\nPK: id\nUQ: rowid"; style-classes=table) <<table>> {
+        @requests_rowid(style-classes=column) rowid: BIGINT
+        @requests_id(style-classes=pk) id: TEXT
+        @requests_fingerprint(style-classes=column) fingerprint: TEXT
+        @requests_has_attachment(style-classes=column) has_attachment: BOOLEAN
+    }
+    class events(label="events\nPK: sequence"; style-classes=table) <<table>> {
+        @events_sequence(style-classes=pk) sequence: BIGINT
+        @events_kind(style-classes=column) kind: TEXT
+        @events_aggregate_id(style-classes=column) aggregate_id: TEXT
+        @events_created_unix_ms(style-classes=column) created_unix_ms: BIGINT
+        @events_rowid(style-classes=column) rowid: BIGINT_NULL
+        @events_project_id(style-classes=column) project_id: TEXT_NULL
+        @events_ticket_id(style-classes=column) ticket_id: TEXT_NULL
+        @events_command_id(style-classes=column) command_id: TEXT_NULL
+        @events_source_command_id(style-classes=column) source_command_id: TEXT_NULL
+        @events_reviewer_id(style-classes=column) reviewer_id: TEXT_NULL
+        @events_previous_command_id(style-classes=column) previous_command_id: TEXT_NULL
+        @events_previous_root_id(style-classes=column) previous_root_id: TEXT_NULL
+        @events_retry_of_command_id(style-classes=column) retry_of_command_id: TEXT_NULL
+        @events_requested_session_id(style-classes=column) requested_session_id: TEXT_NULL
+        @events_entity_key(style-classes=column) entity_key: TEXT_NULL
+        @events_entity_state(style-classes=column) entity_state: TEXT_NULL
+        @events_command_kind(style-classes=column) command_kind: TEXT_NULL
+        @events_agent_role(style-classes=column) agent_role: TEXT_NULL
+        @events_agent_phase(style-classes=column) agent_phase: TEXT_NULL
+        @events_direct_merge(style-classes=column) direct_merge: BOOLEAN_NULL
+        @events_action(style-classes=column) action: TEXT_NULL
+        @events_outcome(style-classes=column) outcome: TEXT_NULL
+        @events_reason(style-classes=column) reason: TEXT_NULL
+        @events_solution(style-classes=column) solution: TEXT_NULL
+        @events_mcp_blocker_id(style-classes=column) mcp_blocker_id: TEXT_NULL
+        @events_mcp_blocker_optional(style-classes=column) mcp_blocker_optional: BOOLEAN_NULL
+        @events_bool_flag(style-classes=column) bool_flag: BOOLEAN_NULL
+        @events_boot_machine(style-classes=column) boot_machine: TEXT_NULL
+        @events_boot_id(style-classes=column) boot_id: TEXT_NULL
+        @events_has_attachment(style-classes=column) has_attachment: BOOLEAN
+        @events_runner_id(style-classes=column) runner_id: TEXT_NULL
+    }
+    class factory_event_cursor(label="factory_event_cursor\nPK: singleton"; style-classes=table) <<table>> {
+        @factory_event_cursor_singleton(style-classes=pk) singleton: BOOLEAN
+        @factory_event_cursor_value(style-classes=column) value: BIGINT
+    }
+    class streams(label="streams\nPK: id\nUQ: rowid"; style-classes=table) <<table>> {
+        @streams_rowid(style-classes=column) rowid: BIGINT
+        @streams_id(style-classes=pk) id: TEXT
+        @streams_project_id(style-classes=fk) project_id: TEXT
+        @streams_revision(style-classes=column) revision: BIGINT
+        @streams_goal(style-classes=column) goal: TEXT
+        @streams_runner_id(style-classes=column) runner_id: TEXT
+        @streams_ownership_epoch(style-classes=column) ownership_epoch: BIGINT
+        @streams_branch(style-classes=column) branch: TEXT
+        @streams_status(style-classes=column) status: TEXT
+        @streams_created_ms(style-classes=column) created_ms: BIGINT
+        @streams_checkpoint_command(style-classes=fk) checkpoint_command: TEXT_NULL
+        @streams_checkpoint_commit(style-classes=column) checkpoint_commit: TEXT_NULL
+        @streams_checkpoint_sha256(style-classes=column) checkpoint_sha256: TEXT_NULL
+        @streams_checkpoint_bytes(style-classes=column) checkpoint_bytes: BIGINT_NULL
+    }
+    class stream_tickets(label="stream_tickets\nPK: ticket_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @stream_tickets_rowid(style-classes=column) rowid: BIGINT
+        @stream_tickets_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @stream_tickets_stream_id(style-classes=fk) stream_id: TEXT
+    }
+    class commands(label="commands\nPK: id\nUQ: rowid"; style-classes=table) <<table>> {
+        @commands_rowid(style-classes=column) rowid: BIGINT
+        @commands_id(style-classes=pk) id: TEXT
+        @commands_stream_id(style-classes=fk) stream_id: TEXT
+        @commands_runner_id(style-classes=column) runner_id: TEXT
+        @commands_state(style-classes=column) state: TEXT
+        @commands_ownership_epoch(style-classes=column) ownership_epoch: NUMERIC_20_0
+        @commands_kind(style-classes=column) kind: TEXT
+        @commands_intent_key(style-classes=column) intent_key: TEXT_NULL
+        @commands_created_ms(style-classes=column) created_ms: NUMERIC_20_0
+    }
+    class questions(label="questions\nPK: id\nUQ: rowid\nUQ: command_id, kind, external_id"; style-classes=table) <<table>> {
+        @questions_rowid(style-classes=column) rowid: BIGINT
+        @questions_id(style-classes=pk) id: TEXT
+        @questions_command_id(style-classes=fk) command_id: TEXT
+        @questions_kind(style-classes=column) kind: TEXT
+        @questions_external_id(style-classes=column) external_id: TEXT
+        @questions_session_id(style-classes=column) session_id: TEXT
+        @questions_revision(style-classes=column) revision: NUMERIC_20_0
+        @questions_state(style-classes=column) state: TEXT
+        @questions_answer_request(style-classes=column) answer_request: TEXT_NULL
+        @questions_orchestration_note(style-classes=column) orchestration_note: TEXT
+        @questions_title(style-classes=column) title: TEXT_NULL
+        @questions_description(style-classes=column) description: TEXT_NULL
+        @questions_first_field_title(style-classes=column) first_field_title: TEXT_NULL
+        @questions_first_header(style-classes=column) first_header: TEXT_NULL
+        @questions_first_question(style-classes=column) first_question: TEXT_NULL
+        @questions_clarification_ticket_id(style-classes=column) clarification_ticket_id: TEXT_NULL
+        @questions_clarification_source_command(style-classes=column) clarification_source_command: TEXT_NULL
+        @questions_clarification_stage(style-classes=column) clarification_stage: TEXT_NULL
+        @questions_clarification_answer(style-classes=column) clarification_answer: TEXT_NULL
+        @questions_permission_action(style-classes=column) permission_action: TEXT_NULL
+        @questions_answer_decision(style-classes=column) answer_decision: TEXT_NULL
+        @questions_direct_intent_title(style-classes=column) direct_intent_title: TEXT_NULL
+        @questions_direct_intent_prompt(style-classes=column) direct_intent_prompt: TEXT_NULL
+        @questions_direct_intent_enqueue(style-classes=column) direct_intent_enqueue: BOOLEAN_NULL
+        @questions_has_attachment(style-classes=column) has_attachment: BOOLEAN
+    }
+    class controls(label="controls\nPK: stream_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @controls_rowid(style-classes=column) rowid: BIGINT
+        @controls_stream_id(style-classes=pk_fk) stream_id: TEXT
+        @controls_request_id(style-classes=column) request_id: TEXT
+        @controls_command_id(style-classes=fk) command_id: TEXT_NULL
+        @controls_action(style-classes=column) action: TEXT
+        @controls_state(style-classes=column) state: TEXT
+        @controls_summary(style-classes=column) summary: TEXT
+        @controls_previous_status(style-classes=column) previous_status: TEXT
+        @controls_proof_container_id(style-classes=column) proof_container_id: TEXT_NULL
+        @controls_proof_started_at(style-classes=column) proof_started_at: TEXT_NULL
+        @controls_proof_frozen(style-classes=column) proof_frozen: BOOLEAN_NULL
+        @controls_proof_observed_ms(style-classes=column) proof_observed_ms: NUMERIC_20_0_NULL
+        @controls_retry_previous_request(style-classes=column) retry_previous_request: TEXT_NULL
+        @controls_retry_reason(style-classes=column) retry_reason: TEXT_NULL
+    }
+    class excerpts(label="excerpts\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @excerpts_rowid(style-classes=column) rowid: BIGINT
+        @excerpts_command_id(style-classes=pk_fk) command_id: TEXT
+        @excerpts_session_title(style-classes=column) session_title: TEXT_NULL
+        @excerpts_activity(style-classes=column) activity: TEXT_NULL
+        @excerpts_session_id(style-classes=column) session_id: TEXT
+        @excerpts_revision(style-classes=column) revision: BIGINT
+        @excerpts_captured_ms(style-classes=column) captured_ms: BIGINT
+        @excerpts_older_omitted(style-classes=column) older_omitted: BOOLEAN
+    }
+    class devices(label="devices\nPK: id\nUQ: rowid\nUQ: token_hash"; style-classes=table) <<table>> {
+        @devices_rowid(style-classes=column) rowid: BIGINT
+        @devices_id(style-classes=pk) id: TEXT
+        @devices_token_hash(style-classes=column) token_hash: TEXT
+        @devices_revoked(style-classes=column) revoked: BIGINT
+        @devices_name(style-classes=column) name: TEXT
+        @devices_role(style-classes=column) role: TEXT
+        @devices_runner_id(style-classes=column) runner_id: TEXT_NULL
+        @devices_created_ms(style-classes=column) created_ms: NUMERIC_20_0
+    }
+    class knowledge(label="knowledge\nPK: id\nUQ: rowid"; style-classes=table) <<table>> {
+        @knowledge_rowid(style-classes=column) rowid: BIGINT
+        @knowledge_id(style-classes=pk) id: TEXT
+        @knowledge_project_id(style-classes=fk) project_id: TEXT
+        @knowledge_ticket_id(style-classes=fk) ticket_id: TEXT_NULL
+        @knowledge_retired(style-classes=column) retired: BIGINT
+        @knowledge_priority(style-classes=column) priority: BIGINT
+        @knowledge_revision(style-classes=column) revision: NUMERIC_20_0
+        @knowledge_branch(style-classes=column) branch: TEXT_NULL
+        @knowledge_supersedes(style-classes=fk) supersedes: TEXT_NULL
+        @knowledge_superseded_by(style-classes=fk) superseded_by: TEXT_NULL
+        @knowledge_title(style-classes=column) title: TEXT
+        @knowledge_content(style-classes=column) content: TEXT
+        @knowledge_source(style-classes=column) source: TEXT
+        @knowledge_source_command(style-classes=fk) source_command: TEXT_NULL
+        @knowledge_created_ms(style-classes=column) created_ms: NUMERIC_20_0
+    }
+    class archive_status(label="archive_status\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @archive_status_rowid(style-classes=column) rowid: BIGINT
+        @archive_status_command_id(style-classes=pk_fk) command_id: TEXT
+        @archive_status_fingerprint(style-classes=column) fingerprint: TEXT
+        @archive_status_session_id(style-classes=column) session_id: TEXT
+        @archive_status_revision(style-classes=column) revision: NUMERIC_20_0
+        @archive_status_captured_ms(style-classes=column) captured_ms: NUMERIC_20_0
+        @archive_status_final_scan_complete(style-classes=column) final_scan_complete: BOOLEAN
+    }
+    class archive_messages(label="archive_messages\nPK: sequence"; style-classes=table) <<table>> {
+        @archive_messages_sequence(style-classes=pk) sequence: BIGINT
+        @archive_messages_command_id(style-classes=fk) command_id: TEXT
+        @archive_messages_message_id(style-classes=column) message_id: TEXT
+        @archive_messages_fingerprint(style-classes=column) fingerprint: TEXT
+        @archive_messages_sample_revision(style-classes=column) sample_revision: BIGINT
+        @archive_messages_captured_unix_ms(style-classes=column) captured_unix_ms: BIGINT
+        @archive_messages_rowid(style-classes=column) rowid: BIGINT_NULL
+        @archive_messages_estimated_bytes(style-classes=column) estimated_bytes: INTEGER
+        @archive_messages_message_type(style-classes=column) message_type: TEXT_NULL
+        @archive_messages_created_ms(style-classes=column) created_ms: BIGINT_NULL
+        @archive_messages_completed(style-classes=column) completed: BOOLEAN
+        @archive_messages_provider_id(style-classes=column) provider_id: BYTEA_NULL
+        @archive_messages_model_id(style-classes=column) model_id: BYTEA_NULL
+        @archive_messages_cost_usd(style-classes=column) cost_usd: DOUBLE_PRECISION_NULL
+        @archive_messages_tokens_present(style-classes=column) tokens_present: BOOLEAN
+        @archive_messages_tokens_input(style-classes=column) tokens_input: NUMERIC_20_0_NULL
+        @archive_messages_tokens_output(style-classes=column) tokens_output: NUMERIC_20_0_NULL
+        @archive_messages_tokens_reasoning(style-classes=column) tokens_reasoning: NUMERIC_20_0_NULL
+        @archive_messages_tokens_cache_read(style-classes=column) tokens_cache_read: NUMERIC_20_0_NULL
+        @archive_messages_tokens_cache_write(style-classes=column) tokens_cache_write: NUMERIC_20_0_NULL
+        @archive_messages_location_switched(style-classes=column) location_switched: BOOLEAN
+        @archive_messages_has_inline_attachment(style-classes=column) has_inline_attachment: BOOLEAN
+    }
+    class compactions(label="compactions\nPK: request_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @compactions_rowid(style-classes=column) rowid: BIGINT
+        @compactions_request_id(style-classes=pk) request_id: TEXT
+        @compactions_command_id(style-classes=fk) command_id: TEXT
+        @compactions_session_id(style-classes=column) session_id: TEXT
+        @compactions_message_id(style-classes=column) message_id: TEXT
+        @compactions_reason(style-classes=column) reason: TEXT
+        @compactions_revision(style-classes=column) revision: NUMERIC_20_0
+        @compactions_state(style-classes=column) state: TEXT
+        @compactions_summary(style-classes=column) summary: TEXT
+    }
+    class session_closures(label="session_closures\nPK: root_command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @session_closures_rowid(style-classes=column) rowid: BIGINT
+        @session_closures_root_command_id(style-classes=pk_fk) root_command_id: TEXT
+        @session_closures_request_id(style-classes=column) request_id: TEXT
+        @session_closures_last_command_id(style-classes=column) last_command_id: TEXT
+        @session_closures_session_id(style-classes=column) session_id: TEXT
+        @session_closures_reason(style-classes=column) reason: TEXT
+        @session_closures_closed_unix_ms(style-classes=column) closed_unix_ms: BIGINT
+    }
+    class supervisor_policies(label="supervisor_policies\nPK: project_id\nUQ: rowid\nUQ: stream_id"; style-classes=table) <<table>> {
+        @supervisor_policies_rowid(style-classes=column) rowid: BIGINT
+        @supervisor_policies_project_id(style-classes=pk_fk) project_id: TEXT
+        @supervisor_policies_stream_id(style-classes=fk) stream_id: TEXT
+        @supervisor_policies_revision(style-classes=column) revision: NUMERIC_20_0
+        @supervisor_policies_enabled(style-classes=column) enabled: BOOLEAN
+        @supervisor_policies_remaining_evaluations(style-classes=column) remaining_evaluations: BIGINT
+        @supervisor_policies_interval_seconds(style-classes=column) interval_seconds: BIGINT
+        @supervisor_policies_next_ms(style-classes=column) next_ms: NUMERIC_20_0
+    }
+    class supervisor_evaluations(label="supervisor_evaluations\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @supervisor_evaluations_rowid(style-classes=column) rowid: BIGINT
+        @supervisor_evaluations_command_id(style-classes=pk_fk) command_id: TEXT
+        @supervisor_evaluations_project_id(style-classes=fk) project_id: TEXT
+        @supervisor_evaluations_target_command_id(style-classes=fk) target_command_id: TEXT
+        @supervisor_evaluations_resolved(style-classes=column) resolved: BIGINT
+        @supervisor_evaluations_followup_command_id(style-classes=column) followup_command_id: TEXT_NULL
+        @supervisor_evaluations_runtime_container(style-classes=column) runtime_container: TEXT_NULL
+        @supervisor_evaluations_runtime_started_at(style-classes=column) runtime_started_at: TEXT_NULL
+        @supervisor_evaluations_target_stream_revision(style-classes=column) target_stream_revision: NUMERIC_20_0
+        @supervisor_evaluations_policy_revision(style-classes=column) policy_revision: NUMERIC_20_0
+        @supervisor_evaluations_created_ms(style-classes=column) created_ms: NUMERIC_20_0
+        @supervisor_evaluations_outcome(style-classes=column) outcome: TEXT
+        @supervisor_evaluations_decision_action(style-classes=column) decision_action: TEXT_NULL
+        @supervisor_evaluations_decision_reason(style-classes=column) decision_reason: TEXT_NULL
+        @supervisor_evaluations_decision_memory(style-classes=column) decision_memory: TEXT_NULL
+        @supervisor_evaluations_decision_followup(style-classes=column) decision_followup: TEXT_NULL
+        @supervisor_evaluations_action_request_id(style-classes=column) action_request_id: TEXT_NULL
+        @supervisor_evaluations_knowledge_id(style-classes=column) knowledge_id: TEXT_NULL
+    }
+    class runtime_terminations(label="runtime_terminations\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @runtime_terminations_rowid(style-classes=column) rowid: BIGINT
+        @runtime_terminations_command_id(style-classes=pk_fk) command_id: TEXT
+        @runtime_terminations_stream_id(style-classes=fk) stream_id: TEXT
+        @runtime_terminations_state(style-classes=column) state: TEXT
+        @runtime_terminations_request_id(style-classes=column) request_id: TEXT
+        @runtime_terminations_runner_id(style-classes=column) runner_id: TEXT
+        @runtime_terminations_ownership_epoch(style-classes=column) ownership_epoch: NUMERIC_20_0
+        @runtime_terminations_container_id(style-classes=column) container_id: TEXT
+        @runtime_terminations_started_at(style-classes=column) started_at: TEXT
+        @runtime_terminations_previous_request(style-classes=column) previous_request: TEXT_NULL
+        @runtime_terminations_reason_utf8(style-classes=column) reason_utf8: BYTEA
+        @runtime_terminations_summary_utf8(style-classes=column) summary_utf8: BYTEA
+        @runtime_terminations_automatic_failover(style-classes=column) automatic_failover: BOOLEAN
+        @runtime_terminations_archive_may_be_incomplete(style-classes=column) archive_may_be_incomplete: BOOLEAN
+        @runtime_terminations_proof_container(style-classes=column) proof_container: TEXT_NULL
+        @runtime_terminations_proof_started_at(style-classes=column) proof_started_at: TEXT_NULL
+        @runtime_terminations_proof_daemon(style-classes=column) proof_daemon: TEXT_NULL
+        @runtime_terminations_proof_observed_ms(style-classes=column) proof_observed_ms: NUMERIC_20_0_NULL
+    }
+    class runtime_bindings(label="runtime_bindings\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @runtime_bindings_rowid(style-classes=column) rowid: BIGINT
+        @runtime_bindings_command_id(style-classes=pk_fk) command_id: TEXT
+        @runtime_bindings_stream_id(style-classes=column) stream_id: TEXT
+        @runtime_bindings_runner_id(style-classes=column) runner_id: TEXT
+        @runtime_bindings_ownership_epoch(style-classes=column) ownership_epoch: BIGINT
+        @runtime_bindings_container_id(style-classes=column) container_id: TEXT
+        @runtime_bindings_started_at(style-classes=column) started_at: TEXT
+        @runtime_bindings_daemon_id(style-classes=column) daemon_id: TEXT
+        @runtime_bindings_endpoint(style-classes=column) endpoint: TEXT
+        @runtime_bindings_workspace(style-classes=column) workspace: TEXT
+    }
+    class checkpoints(label="checkpoints\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @checkpoints_rowid(style-classes=column) rowid: BIGINT
+        @checkpoints_command_id(style-classes=pk_fk) command_id: TEXT
+        @checkpoints_committed_only(style-classes=column) committed_only: BOOLEAN
+        @checkpoints_origin_runner(style-classes=column) origin_runner: TEXT_NULL
+        @checkpoints_origin_repository(style-classes=column) origin_repository: TEXT_NULL
+        @checkpoints_origin_path(style-classes=column) origin_path: TEXT_NULL
+        @checkpoints_origin_base_branch(style-classes=column) origin_base_branch: TEXT_NULL
+        @checkpoints_project_id(style-classes=fk) project_id: TEXT
+        @checkpoints_stream_id(style-classes=fk) stream_id: TEXT
+        @checkpoints_goal_utf8(style-classes=column) goal_utf8: BYTEA
+        @checkpoints_branch(style-classes=column) branch: TEXT
+        @checkpoints_predecessor_command(style-classes=fk) predecessor_command: TEXT_NULL
+        @checkpoints_predecessor_commit(style-classes=column) predecessor_commit: TEXT_NULL
+        @checkpoints_predecessor_sha256(style-classes=column) predecessor_sha256: TEXT_NULL
+        @checkpoints_predecessor_bytes(style-classes=column) predecessor_bytes: NUMERIC_20_0_NULL
+        @checkpoints_toolchain(style-classes=column) toolchain: TEXT
+        @checkpoints_start_command(style-classes=column) start_command: TEXT
+        @checkpoints_test_command(style-classes=column) test_command: TEXT
+        @checkpoints_provider_id(style-classes=column) provider_id: TEXT
+        @checkpoints_model_id(style-classes=column) model_id: TEXT
+        @checkpoints_context_tokenizer(style-classes=column) context_tokenizer: TEXT_NULL
+        @checkpoints_knowledge_tokens(style-classes=column) knowledge_tokens: NUMERIC_20_0_NULL
+        @checkpoints_knowledge_utf8(style-classes=column) knowledge_utf8: BYTEA
+        @checkpoints_archives_may_be_incomplete(style-classes=column) archives_may_be_incomplete: BOOLEAN
+    }
+    class checkpoint_bundles(label="checkpoint_bundles\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @checkpoint_bundles_rowid(style-classes=column) rowid: BIGINT
+        @checkpoint_bundles_command_id(style-classes=pk_fk) command_id: TEXT
+        @checkpoint_bundles_sha256(style-classes=column) sha256: TEXT
+        @checkpoint_bundles_size(style-classes=column) size: BIGINT
+        @checkpoint_bundles_content(style-classes=column) content: BYTEA
+    }
+    class reviews(label="reviews\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @reviews_rowid(style-classes=column) rowid: BIGINT
+        @reviews_command_id(style-classes=pk_fk) command_id: TEXT
+        @reviews_kind(style-classes=column) kind: TEXT
+        @reviews_target_branch(style-classes=column) target_branch: TEXT
+        @reviews_target_commit(style-classes=column) target_commit: TEXT
+        @reviews_checkpoint_command(style-classes=fk) checkpoint_command: TEXT_NULL
+        @reviews_checkpoint_commit(style-classes=column) checkpoint_commit: TEXT_NULL
+        @reviews_checkpoint_sha256(style-classes=column) checkpoint_sha256: TEXT_NULL
+        @reviews_checkpoint_bytes(style-classes=column) checkpoint_bytes: NUMERIC_20_0_NULL
+        @reviews_test_command(style-classes=column) test_command: TEXT_NULL
+        @reviews_review_command(style-classes=fk) review_command: TEXT_NULL
+        @reviews_candidate_commit(style-classes=column) candidate_commit: TEXT_NULL
+    }
+    class scheduler_policies(label="scheduler_policies\nPK: project_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @scheduler_policies_rowid(style-classes=column) rowid: BIGINT
+        @scheduler_policies_project_id(style-classes=pk_fk) project_id: TEXT
+        @scheduler_policies_revision(style-classes=column) revision: BIGINT
+        @scheduler_policies_enabled(style-classes=column) enabled: BOOLEAN
+        @scheduler_policies_max_parallel(style-classes=column) max_parallel: SMALLINT
+    }
+    class scheduler_runs(label="scheduler_runs\nPK: ticket_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @scheduler_runs_rowid(style-classes=column) rowid: BIGINT
+        @scheduler_runs_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @scheduler_runs_stream_id(style-classes=fk) stream_id: TEXT
+        @scheduler_runs_prepare_id(style-classes=fk) prepare_id: TEXT
+        @scheduler_runs_agent_id(style-classes=fk) agent_id: TEXT_NULL
+        @scheduler_runs_prompt(style-classes=column) prompt: TEXT
+        @scheduler_runs_discussion(style-classes=column) discussion: BIGINT
+    }
+    class local_project_recovery(label="local_project_recovery\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @local_project_recovery_rowid(style-classes=column) rowid: BIGINT
+        @local_project_recovery_command_id(style-classes=pk) command_id: TEXT
+        @local_project_recovery_replacement_id(style-classes=column) replacement_id: TEXT_NULL
+    }
+    class orchestrators(label="orchestrators\nPK: project_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @orchestrators_rowid(style-classes=column) rowid: BIGINT
+        @orchestrators_project_id(style-classes=pk) project_id: TEXT
+        @orchestrators_stream_id(style-classes=column) stream_id: TEXT
+    }
+    class task_routing(label="task_routing\nPK: ticket_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @task_routing_rowid(style-classes=column) rowid: BIGINT
+        @task_routing_ticket_id(style-classes=pk) ticket_id: TEXT
+        @task_routing_input(style-classes=column) input: TEXT
+        @task_routing_max_parallel(style-classes=column) max_parallel: SMALLINT_NULL
+        @task_routing_command_id(style-classes=column) command_id: TEXT
+        @task_routing_resolved(style-classes=column) resolved: BOOLEAN
+        @task_routing_after_ms(style-classes=column) after_ms: NUMERIC_20_0
+        @task_routing_attempts(style-classes=column) attempts: BIGINT
+        @task_routing_question_id(style-classes=column) question_id: TEXT_NULL
+        @task_routing_decision_action(style-classes=column) decision_action: TEXT_NULL
+        @task_routing_decision_reason(style-classes=column) decision_reason: TEXT_NULL
+        @task_routing_decision_session_id(style-classes=column) decision_session_id: TEXT_NULL
+        @task_routing_decision_question(style-classes=column) decision_question: TEXT_NULL
+        @task_routing_decision_worktree_prompt(style-classes=column) decision_worktree_prompt: TEXT_NULL
+        @task_routing_git_resume(style-classes=column) git_resume: BOOLEAN_NULL
+        @task_routing_git_commit(style-classes=column) git_commit: BOOLEAN_NULL
+        @task_routing_git_commit_message(style-classes=column) git_commit_message: TEXT_NULL
+        @task_routing_git_tag_kind(style-classes=column) git_tag_kind: TEXT_NULL
+        @task_routing_git_tag_name(style-classes=column) git_tag_name: TEXT_NULL
+        @task_routing_git_push(style-classes=column) git_push: BOOLEAN_NULL
+        @task_routing_git_remote(style-classes=column) git_remote: TEXT_NULL
+    }
+    class question_evaluations(label="question_evaluations\nPK: question_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @question_evaluations_rowid(style-classes=column) rowid: BIGINT
+        @question_evaluations_question_id(style-classes=pk_fk) question_id: TEXT
+        @question_evaluations_command_id(style-classes=column) command_id: TEXT
+        @question_evaluations_request_id(style-classes=column) request_id: TEXT
+        @question_evaluations_outcome(style-classes=column) outcome: TEXT
+    }
+    class memory_evaluations(label="memory_evaluations\nPK: source_command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @memory_evaluations_rowid(style-classes=column) rowid: BIGINT
+        @memory_evaluations_source_command_id(style-classes=pk_fk) source_command_id: TEXT
+        @memory_evaluations_command_id(style-classes=column) command_id: TEXT
+        @memory_evaluations_outcome(style-classes=column) outcome: TEXT
+        @memory_evaluations_knowledge_id(style-classes=column) knowledge_id: TEXT_NULL
+    }
+    class hosted_reviews(label="hosted_reviews\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @hosted_reviews_rowid(style-classes=column) rowid: BIGINT
+        @hosted_reviews_command_id(style-classes=pk_fk) command_id: TEXT
+        @hosted_reviews_candidate_commit(style-classes=column) candidate_commit: TEXT
+        @hosted_reviews_target_branch(style-classes=column) target_branch: TEXT
+        @hosted_reviews_publication_branch(style-classes=column) publication_branch: TEXT
+        @hosted_reviews_repository(style-classes=column) repository: TEXT
+        @hosted_reviews_url(style-classes=column) url: TEXT
+    }
+    class push_delivery(label="push_delivery\nPK: id\nUQ: rowid"; style-classes=table) <<table>> {
+        @push_delivery_rowid(style-classes=column) rowid: BIGINT
+        @push_delivery_id(style-classes=pk) id: BIGINT
+        @push_delivery_destination(style-classes=column) destination: TEXT
+        @push_delivery_cursor(style-classes=column) cursor: BIGINT
+        @push_delivery_pending(style-classes=column) pending: BIGINT
+        @push_delivery_attempts(style-classes=column) attempts: BIGINT
+        @push_delivery_next_attempt(style-classes=column) next_attempt: BIGINT
+    }
+    class token_budgets(label="token_budgets\nPK: project_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @token_budgets_rowid(style-classes=column) rowid: BIGINT
+        @token_budgets_project_id(style-classes=pk_fk) project_id: TEXT
+        @token_budgets_revision(style-classes=column) revision: NUMERIC_20_0
+        @token_budgets_work_limit(style-classes=column) work_limit: NUMERIC_20_0_NULL
+        @token_budgets_orchestration_limit(style-classes=column) orchestration_limit: NUMERIC_20_0_NULL
+        @token_budgets_memory_limit(style-classes=column) memory_limit: NUMERIC_20_0_NULL
+    }
+    class archive_blobs(label="archive_blobs\nPK: command_id, sha256\nUQ: rowid"; style-classes=table) <<table>> {
+        @archive_blobs_rowid(style-classes=column) rowid: BIGINT
+        @archive_blobs_command_id(style-classes=pk_fk) command_id: TEXT
+        @archive_blobs_sha256(style-classes=pk) sha256: TEXT
+        @archive_blobs_bytes(style-classes=column) bytes: BIGINT
+        @archive_blobs_received(style-classes=column) received: BIGINT
+        @archive_blobs_complete(style-classes=column) complete: BIGINT
+        @archive_blobs_uri(style-classes=column) uri: TEXT
+        @archive_blobs_name(style-classes=column) name: TEXT
+        @archive_blobs_mime(style-classes=column) mime: TEXT
+        @archive_blobs_message_id(style-classes=column) message_id: TEXT
+        @archive_blobs_source_revision(style-classes=column) source_revision: NUMERIC_20_0
+        @archive_blobs_captured_ms(style-classes=column) captured_ms: NUMERIC_20_0
+    }
+    class archive_blob_chunks(label="archive_blob_chunks\nPK: command_id, sha256, offset\nUQ: rowid"; style-classes=table) <<table>> {
+        @archive_blob_chunks_rowid(style-classes=column) rowid: BIGINT
+        @archive_blob_chunks_command_id(style-classes=pk_fk) command_id: TEXT
+        @archive_blob_chunks_sha256(style-classes=pk_fk) sha256: TEXT
+        @archive_blob_chunks_offset(style-classes=pk) offset: BIGINT
+        @archive_blob_chunks_data(style-classes=column) data: BYTEA
+    }
+    class notifications(label="notifications\nPK: id\nUQ: rowid\nUQ: dedup"; style-classes=table) <<table>> {
+        @notifications_rowid(style-classes=column) rowid: BIGINT
+        @notifications_id(style-classes=pk) id: BIGINT
+        @notifications_dedup(style-classes=column) dedup: TEXT
+        @notifications_project_id(style-classes=column) project_id: TEXT_NULL
+        @notifications_command_id(style-classes=column) command_id: TEXT_NULL
+        @notifications_question_id(style-classes=column) question_id: TEXT_NULL
+        @notifications_ticket_id(style-classes=column) ticket_id: TEXT_NULL
+        @notifications_title(style-classes=column) title: TEXT
+        @notifications_kind(style-classes=column) kind: TEXT
+        @notifications_created_ms(style-classes=column) created_ms: NUMERIC_20_0
+    }
+    class notification_reads(label="notification_reads\nPK: owner, notification_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @notification_reads_rowid(style-classes=column) rowid: BIGINT
+        @notification_reads_owner(style-classes=pk) owner: TEXT
+        @notification_reads_notification_id(style-classes=pk_fk) notification_id: BIGINT
+    }
+    class task_edits(label="task_edits\nPK: ticket_id\nUQ: rowid\nUQ: token"; style-classes=table) <<table>> {
+        @task_edits_rowid(style-classes=column) rowid: BIGINT
+        @task_edits_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @task_edits_token(style-classes=column) token: TEXT
+        @task_edits_expires_ms(style-classes=column) expires_ms: BIGINT
+    }
+    class ticket_counters(label="ticket_counters\nPK: project_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @ticket_counters_rowid(style-classes=column) rowid: BIGINT
+        @ticket_counters_project_id(style-classes=pk_fk) project_id: TEXT
+        @ticket_counters_last_number(style-classes=column) last_number: BIGINT
+    }
+    class project_key_aliases(label="project_key_aliases\nPK: key\nUQ: rowid"; style-classes=table) <<table>> {
+        @project_key_aliases_rowid(style-classes=column) rowid: BIGINT
+        @project_key_aliases_key(style-classes=pk) key: TEXT
+        @project_key_aliases_project_id(style-classes=fk) project_id: TEXT
+    }
+    class factory_model_settings(label="factory_model_settings\nPK: id\nUQ: rowid"; style-classes=table) <<table>> {
+        @factory_model_settings_rowid(style-classes=column) rowid: BIGINT
+        @factory_model_settings_id(style-classes=pk) id: BIGINT
+        @factory_model_settings_revision(style-classes=column) revision: NUMERIC_20_0
+        @factory_model_settings_default_access_id(style-classes=column) default_access_id: TEXT_NULL
+        @factory_model_settings_default_model_id(style-classes=column) default_model_id: TEXT_NULL
+        @factory_model_settings_orchestrator_access_id(style-classes=column) orchestrator_access_id: TEXT_NULL
+        @factory_model_settings_orchestrator_model_id(style-classes=column) orchestrator_model_id: TEXT_NULL
+        @factory_model_settings_implementer_access_id(style-classes=column) implementer_access_id: TEXT_NULL
+        @factory_model_settings_implementer_model_id(style-classes=column) implementer_model_id: TEXT_NULL
+        @factory_model_settings_reviewer_access_id(style-classes=column) reviewer_access_id: TEXT_NULL
+        @factory_model_settings_reviewer_model_id(style-classes=column) reviewer_model_id: TEXT_NULL
+        @factory_model_settings_supervisor_access_id(style-classes=column) supervisor_access_id: TEXT_NULL
+        @factory_model_settings_supervisor_model_id(style-classes=column) supervisor_model_id: TEXT_NULL
+        @factory_model_settings_memorizer_access_id(style-classes=column) memorizer_access_id: TEXT_NULL
+        @factory_model_settings_memorizer_model_id(style-classes=column) memorizer_model_id: TEXT_NULL
+        @factory_model_settings_merger_access_id(style-classes=column) merger_access_id: TEXT_NULL
+        @factory_model_settings_merger_model_id(style-classes=column) merger_model_id: TEXT_NULL
+    }
+    class project_model_settings(label="project_model_settings\nPK: project_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @project_model_settings_rowid(style-classes=column) rowid: BIGINT
+        @project_model_settings_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_model_settings_revision(style-classes=column) revision: NUMERIC_20_0
+        @project_model_settings_orchestrator_access_id(style-classes=column) orchestrator_access_id: TEXT_NULL
+        @project_model_settings_orchestrator_model_id(style-classes=column) orchestrator_model_id: TEXT_NULL
+        @project_model_settings_implementer_access_id(style-classes=column) implementer_access_id: TEXT_NULL
+        @project_model_settings_implementer_model_id(style-classes=column) implementer_model_id: TEXT_NULL
+        @project_model_settings_reviewer_access_id(style-classes=column) reviewer_access_id: TEXT_NULL
+        @project_model_settings_reviewer_model_id(style-classes=column) reviewer_model_id: TEXT_NULL
+        @project_model_settings_supervisor_access_id(style-classes=column) supervisor_access_id: TEXT_NULL
+        @project_model_settings_supervisor_model_id(style-classes=column) supervisor_model_id: TEXT_NULL
+        @project_model_settings_memorizer_access_id(style-classes=column) memorizer_access_id: TEXT_NULL
+        @project_model_settings_memorizer_model_id(style-classes=column) memorizer_model_id: TEXT_NULL
+        @project_model_settings_merger_access_id(style-classes=column) merger_access_id: TEXT_NULL
+        @project_model_settings_merger_model_id(style-classes=column) merger_model_id: TEXT_NULL
+    }
+    class task_models(label="task_models\nPK: ticket_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @task_models_rowid(style-classes=column) rowid: BIGINT
+        @task_models_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @task_models_override_access_id(style-classes=column) override_access_id: TEXT_NULL
+        @task_models_override_model_id(style-classes=column) override_model_id: TEXT_NULL
+        @task_models_orchestrator_access_id(style-classes=column) orchestrator_access_id: TEXT_NULL
+        @task_models_orchestrator_model_id(style-classes=column) orchestrator_model_id: TEXT_NULL
+        @task_models_implementer_access_id(style-classes=column) implementer_access_id: TEXT_NULL
+        @task_models_implementer_model_id(style-classes=column) implementer_model_id: TEXT_NULL
+        @task_models_reviewer_access_id(style-classes=column) reviewer_access_id: TEXT_NULL
+        @task_models_reviewer_model_id(style-classes=column) reviewer_model_id: TEXT_NULL
+        @task_models_supervisor_access_id(style-classes=column) supervisor_access_id: TEXT_NULL
+        @task_models_supervisor_model_id(style-classes=column) supervisor_model_id: TEXT_NULL
+        @task_models_memorizer_access_id(style-classes=column) memorizer_access_id: TEXT_NULL
+        @task_models_memorizer_model_id(style-classes=column) memorizer_model_id: TEXT_NULL
+    }
+    class model_access_bindings(label="model_access_bindings\nPK: access_id\nUQ: rowid\nUQ: credential_id"; style-classes=table) <<table>> {
+        @model_access_bindings_rowid(style-classes=column) rowid: BIGINT
+        @model_access_bindings_access_id(style-classes=pk) access_id: TEXT
+        @model_access_bindings_credential_id(style-classes=column) credential_id: TEXT
+    }
+    class project_skills(label="project_skills\nPK: project_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @project_skills_rowid(style-classes=column) rowid: BIGINT
+        @project_skills_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_skills_revision(style-classes=column) revision: NUMERIC_20_0
+    }
+    class task_skills(label="task_skills\nPK: ticket_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @task_skills_rowid(style-classes=column) rowid: BIGINT
+        @task_skills_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @task_skills_repo_selected(style-classes=column) repo_selected: BOOLEAN
+    }
+    class local_mcp_catalog(label="local_mcp_catalog\nPK: id\nUQ: rowid"; style-classes=table) <<table>> {
+        @local_mcp_catalog_rowid(style-classes=column) rowid: BIGINT
+        @local_mcp_catalog_id(style-classes=pk) id: BIGINT
+        @local_mcp_catalog_revision(style-classes=column) revision: NUMERIC_20_0
+    }
+    class project_local_mcps(label="project_local_mcps\nPK: project_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @project_local_mcps_rowid(style-classes=column) rowid: BIGINT
+        @project_local_mcps_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_local_mcps_revision(style-classes=column) revision: NUMERIC_20_0
+    }
+    class task_local_mcps(label="task_local_mcps\nPK: ticket_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @task_local_mcps_rowid(style-classes=column) rowid: BIGINT
+        @task_local_mcps_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+    }
+    class remote_mcps(label="remote_mcps\nPK: id\nUQ: rowid"; style-classes=table) <<table>> {
+        @remote_mcps_rowid(style-classes=column) rowid: BIGINT
+        @remote_mcps_id(style-classes=pk) id: TEXT
+        @remote_mcps_sealed(style-classes=column) sealed: BYTEA_NULL
+        @remote_mcps_revision(style-classes=column) revision: NUMERIC_20_0
+        @remote_mcps_deleted(style-classes=column) deleted: BOOLEAN
+        @remote_mcps_name(style-classes=column) name: TEXT_NULL
+        @remote_mcps_url(style-classes=column) url: TEXT_NULL
+        @remote_mcps_auth_kind(style-classes=column) auth_kind: TEXT_NULL
+        @remote_mcps_header_name(style-classes=column) header_name: TEXT_NULL
+        @remote_mcps_header_bearer(style-classes=column) header_bearer: BOOLEAN_NULL
+        @remote_mcps_oauth_client_id(style-classes=column) oauth_client_id: TEXT_NULL
+        @remote_mcps_oauth_auth_url(style-classes=column) oauth_auth_url: TEXT_NULL
+        @remote_mcps_oauth_token_url(style-classes=column) oauth_token_url: TEXT_NULL
+        @remote_mcps_oauth_redirect_uri(style-classes=column) oauth_redirect_uri: TEXT_NULL
+        @remote_mcps_oauth_scope(style-classes=column) oauth_scope: TEXT_NULL
+        @remote_mcps_has_key(style-classes=column) has_key: BOOLEAN_NULL
+    }
+    class factory_skill_versions(label="factory_skill_versions\nPK: id, version\nUQ: rowid"; style-classes=table) <<table>> {
+        @factory_skill_versions_rowid(style-classes=column) rowid: BIGINT
+        @factory_skill_versions_id(style-classes=pk) id: TEXT
+        @factory_skill_versions_version(style-classes=pk) version: BIGINT
+        @factory_skill_versions_name(style-classes=column) name: TEXT
+        @factory_skill_versions_description(style-classes=column) description: TEXT
+    }
+    class workspace_recoveries(label="workspace_recoveries\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @workspace_recoveries_rowid(style-classes=column) rowid: BIGINT
+        @workspace_recoveries_command_id(style-classes=pk_fk) command_id: TEXT
+        @workspace_recoveries_ticket_id(style-classes=fk) ticket_id: TEXT
+        @workspace_recoveries_revision(style-classes=column) revision: NUMERIC_20_0
+        @workspace_recoveries_controller_id(style-classes=column) controller_id: TEXT
+        @workspace_recoveries_repair_ticket_id(style-classes=column) repair_ticket_id: TEXT_NULL
+        @workspace_recoveries_outcome(style-classes=column) outcome: TEXT
+    }
+    class runner_restart_holds(label="runner_restart_holds\nPK: runner_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @runner_restart_holds_rowid(style-classes=column) rowid: BIGINT
+        @runner_restart_holds_runner_id(style-classes=pk) runner_id: TEXT
+        @runner_restart_holds_request_id(style-classes=column) request_id: TEXT
+        @runner_restart_holds_expires_ms(style-classes=column) expires_ms: BIGINT
+    }
+    class directs(label="directs\nPK: id\nUQ: rowid\nUQ: stream_id"; style-classes=table) <<table>> {
+        @directs_rowid(style-classes=column) rowid: BIGINT
+        @directs_id(style-classes=pk) id: TEXT
+        @directs_project_id(style-classes=fk) project_id: TEXT
+        @directs_stream_id(style-classes=fk) stream_id: TEXT_NULL
+        @directs_release_agent(style-classes=column) release_agent: BOOLEAN
+        @directs_state(style-classes=column) state: TEXT
+        @directs_created_ms(style-classes=column) created_ms: NUMERIC_20_0
+        @directs_selection_runner(style-classes=column) selection_runner: TEXT_NULL
+        @directs_model_access_id(style-classes=column) model_access_id: TEXT_NULL
+        @directs_model_id(style-classes=column) model_id: TEXT_NULL
+        @directs_optional_mcps_selected(style-classes=column) optional_mcps_selected: BOOLEAN_NULL
+        @directs_root_command_id(style-classes=column) root_command_id: TEXT_NULL
+        @directs_current_command_id(style-classes=column) current_command_id: TEXT_NULL
+        @directs_preparation_failed(style-classes=column) preparation_failed: BOOLEAN
+    }
+    class direct_intents(label="direct_intents\nPK: question_id\nUQ: rowid\nUQ: ticket_id"; style-classes=table) <<table>> {
+        @direct_intents_rowid(style-classes=column) rowid: BIGINT
+        @direct_intents_question_id(style-classes=pk_fk) question_id: TEXT
+        @direct_intents_ticket_id(style-classes=fk) ticket_id: TEXT
+    }
+    class deleted_intents(label="deleted_intents\nPK: ticket_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @deleted_intents_rowid(style-classes=column) rowid: BIGINT
+        @deleted_intents_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+    }
+    class validations(label="validations\nPK: reviewer_id\nUQ: rowid\nUQ: rework_id"; style-classes=table) <<table>> {
+        @validations_rowid(style-classes=column) rowid: BIGINT
+        @validations_source_id(style-classes=fk) source_id: TEXT
+        @validations_ticket_id(style-classes=fk) ticket_id: TEXT
+        @validations_reviewer_id(style-classes=pk_fk) reviewer_id: TEXT
+        @validations_rework_id(style-classes=fk) rework_id: TEXT_NULL
+        @validations_followup(style-classes=column) followup: TEXT_NULL
+        @validations_retired(style-classes=column) retired: BIGINT
+    }
+    class validation_controllers(label="validation_controllers\nPK: project_id, runner_id\nUQ: rowid\nUQ: stream_id"; style-classes=table) <<table>> {
+        @validation_controllers_rowid(style-classes=column) rowid: BIGINT
+        @validation_controllers_project_id(style-classes=pk_fk) project_id: TEXT
+        @validation_controllers_runner_id(style-classes=pk) runner_id: TEXT
+        @validation_controllers_stream_id(style-classes=fk) stream_id: TEXT
+    }
+    class publication_recovery_holds(label="publication_recovery_holds\nPK: project_id\nUQ: rowid\nUQ: command_id"; style-classes=table) <<table>> {
+        @publication_recovery_holds_rowid(style-classes=column) rowid: BIGINT
+        @publication_recovery_holds_project_id(style-classes=pk) project_id: TEXT
+        @publication_recovery_holds_command_id(style-classes=column) command_id: TEXT
+        @publication_recovery_holds_runner_id(style-classes=column) runner_id: TEXT
+        @publication_recovery_holds_grant_id(style-classes=column) grant_id: TEXT
+        @publication_recovery_holds_expires_ms(style-classes=column) expires_ms: BIGINT
+    }
+    class draft_resets(label="draft_resets\nPK: request_id\nUQ: rowid\nUQ: stream_id\nUQ: root_id"; style-classes=table) <<table>> {
+        @draft_resets_rowid(style-classes=column) rowid: BIGINT
+        @draft_resets_request_id(style-classes=pk) request_id: TEXT
+        @draft_resets_ticket_id(style-classes=fk) ticket_id: TEXT
+        @draft_resets_stream_id(style-classes=fk) stream_id: TEXT
+        @draft_resets_root_id(style-classes=fk) root_id: TEXT
+        @draft_resets_runner_id(style-classes=column) runner_id: TEXT
+        @draft_resets_completed(style-classes=column) completed: BIGINT
+        @draft_resets_command_id(style-classes=fk) command_id: TEXT
+        @draft_resets_ownership_epoch(style-classes=column) ownership_epoch: NUMERIC_20_0
+    }
+    class android_push_devices(label="android_push_devices\nPK: id\nUQ: rowid\nUQ: token"; style-classes=table) <<table>> {
+        @android_push_devices_rowid(style-classes=column) rowid: BIGINT
+        @android_push_devices_id(style-classes=pk) id: TEXT
+        @android_push_devices_owner(style-classes=column) owner: TEXT
+        @android_push_devices_sender(style-classes=column) sender: TEXT
+        @android_push_devices_token(style-classes=column) token: TEXT
+        @android_push_devices_retry_after(style-classes=column) retry_after: BIGINT
+    }
+    class android_push_delivered(label="android_push_delivered\nPK: device, entry\nUQ: rowid"; style-classes=table) <<table>> {
+        @android_push_delivered_rowid(style-classes=column) rowid: BIGINT
+        @android_push_delivered_device(style-classes=pk_fk) device: TEXT
+        @android_push_delivered_entry(style-classes=pk) entry: TEXT
+    }
+    class delivery_retries(label="delivery_retries\nPK: ticket_id, step\nUQ: rowid"; style-classes=table) <<table>> {
+        @delivery_retries_rowid(style-classes=column) rowid: BIGINT
+        @delivery_retries_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @delivery_retries_step(style-classes=pk) step: TEXT
+        @delivery_retries_attempt(style-classes=column) attempt: BIGINT
+        @delivery_retries_next_ms(style-classes=column) next_ms: BIGINT
+    }
+    class manual_sessions(label="manual_sessions\nPK: root_id\nUQ: rowid\nUQ: stream_id"; style-classes=table) <<table>> {
+        @manual_sessions_rowid(style-classes=column) rowid: BIGINT
+        @manual_sessions_root_id(style-classes=pk_fk) root_id: TEXT
+        @manual_sessions_stream_id(style-classes=fk) stream_id: TEXT
+        @manual_sessions_ticket_id(style-classes=fk) ticket_id: TEXT
+        @manual_sessions_held(style-classes=column) held: BIGINT
+        @manual_sessions_review_source(style-classes=fk) review_source: TEXT_NULL
+    }
+    class manual_session_turns(label="manual_session_turns\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @manual_session_turns_rowid(style-classes=column) rowid: BIGINT
+        @manual_session_turns_command_id(style-classes=pk_fk) command_id: TEXT
+        @manual_session_turns_root_id(style-classes=fk) root_id: TEXT
+    }
+    class project_releases(label="project_releases\nPK: id\nUQ: rowid"; style-classes=table) <<table>> {
+        @project_releases_rowid(style-classes=column) rowid: BIGINT
+        @project_releases_id(style-classes=pk) id: TEXT
+        @project_releases_project_id(style-classes=fk) project_id: TEXT
+        @project_releases_registration(style-classes=column) registration: TEXT
+        @project_releases_active(style-classes=column) active: BIGINT
+        @project_releases_cancelled(style-classes=column) cancelled: BIGINT
+        @project_releases_lease_until(style-classes=column) lease_until: BIGINT
+        @project_releases_log(style-classes=column) log: TEXT
+        @project_releases_runner_id(style-classes=column) runner_id: TEXT
+        @project_releases_status(style-classes=column) status: TEXT
+        @project_releases_started_ms(style-classes=column) started_ms: NUMERIC_20_0
+        @project_releases_script(style-classes=column) script: TEXT
+        @project_releases_checkout_commit(style-classes=column) checkout_commit: TEXT_NULL
+        @project_releases_checkout_dirty(style-classes=column) checkout_dirty: BOOLEAN_NULL
+    }
+    class release_agents(label="release_agents\nPK: project_id\nUQ: rowid\nUQ: direct_id"; style-classes=table) <<table>> {
+        @release_agents_rowid(style-classes=column) rowid: BIGINT
+        @release_agents_project_id(style-classes=pk_fk) project_id: TEXT
+        @release_agents_direct_id(style-classes=fk) direct_id: TEXT
+    }
+    class model_credential_cleanup(label="model_credential_cleanup\nPK: credential_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @model_credential_cleanup_rowid(style-classes=column) rowid: BIGINT
+        @model_credential_cleanup_credential_id(style-classes=pk) credential_id: TEXT
+    }
+    class model_oauth_completions(label="model_oauth_completions\nPK: access_id, attempt_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @model_oauth_completions_rowid(style-classes=column) rowid: BIGINT
+        @model_oauth_completions_access_id(style-classes=pk) access_id: TEXT
+        @model_oauth_completions_attempt_id(style-classes=pk) attempt_id: TEXT
+        @model_oauth_completions_created_ms(style-classes=column) created_ms: BIGINT
+        @model_oauth_completions_outcome_kind(style-classes=column) outcome_kind: TEXT_NULL
+        @model_oauth_completions_outcome_state(style-classes=column) outcome_state: TEXT_NULL
+        @model_oauth_completions_default_access_id(style-classes=column) default_access_id: TEXT_NULL
+        @model_oauth_completions_default_model_id(style-classes=column) default_model_id: TEXT_NULL
+    }
+    class deferred_manual_turns(label="deferred_manual_turns\nPK: root_id\nUQ: rowid\nUQ: command_id"; style-classes=table) <<table>> {
+        @deferred_manual_turns_rowid(style-classes=column) rowid: BIGINT
+        @deferred_manual_turns_root_id(style-classes=pk_fk) root_id: TEXT
+        @deferred_manual_turns_command_id(style-classes=column) command_id: TEXT
+        @deferred_manual_turns_stream_id(style-classes=column) stream_id: TEXT
+        @deferred_manual_turns_runner_id(style-classes=column) runner_id: TEXT
+        @deferred_manual_turns_ownership_epoch(style-classes=column) ownership_epoch: NUMERIC_20_0
+        @deferred_manual_turns_kind(style-classes=column) kind: TEXT
+        @deferred_manual_turns_state(style-classes=column) state: TEXT
+        @deferred_manual_turns_intent_key(style-classes=column) intent_key: TEXT_NULL
+        @deferred_manual_turns_created_ms(style-classes=column) created_ms: NUMERIC_20_0
+    }
+    class session_prompt_queue(label="session_prompt_queue\nPK: sequence"; style-classes=table) <<table>> {
+        @session_prompt_queue_sequence(style-classes=pk) sequence: BIGINT
+        @session_prompt_queue_command_id(style-classes=fk) command_id: TEXT
+        @session_prompt_queue_rowid(style-classes=column) rowid: BIGINT_NULL
+        @session_prompt_queue_request_id(style-classes=column) request_id: TEXT
+        @session_prompt_queue_prompt_utf8(style-classes=column) prompt_utf8: BYTEA
+        @session_prompt_queue_steering(style-classes=column) steering: TEXT_NULL
+    }
+    class session_prompt_queue_seals(label="session_prompt_queue_seals\nPK: command_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @session_prompt_queue_seals_rowid(style-classes=column) rowid: BIGINT
+        @session_prompt_queue_seals_command_id(style-classes=pk_fk) command_id: TEXT
+    }
+    class project_sync(label="project_sync\nPK: project_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @project_sync_rowid(style-classes=column) rowid: BIGINT
+        @project_sync_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_sync_head(style-classes=column) head: TEXT_NULL
+        @project_sync_revision(style-classes=column) revision: NUMERIC_20_0
+        @project_sync_bootstrap_ms(style-classes=column) bootstrap_ms: NUMERIC_20_0
+    }
+    class factory_schema(label="factory_schema"; style-classes=table) <<table>> {
+        @factory_schema_version(style-classes=column) version: BIGINT
+    }
+    class intent_input_commands(label="intent_input_commands\nPK: ticket_id, command_id"; style-classes=table) <<table>> {
+        @intent_input_commands_ticket_id(style-classes=pk) ticket_id: TEXT
+        @intent_input_commands_command_id(style-classes=pk) command_id: TEXT
+    }
+    class input_purges(label="input_purges\nPK: ticket_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @input_purges_rowid(style-classes=column) rowid: BIGINT
+        @input_purges_ticket_id(style-classes=pk) ticket_id: TEXT
+        @input_purges_prepared(style-classes=column) prepared: BIGINT
+        @input_purges_complete(style-classes=column) complete: BIGINT
+        @input_purges_checked_ms(style-classes=column) checked_ms: BIGINT
+        @input_purges_blocker(style-classes=column) blocker: TEXT_NULL
+        @input_purges_solution(style-classes=column) solution: TEXT_NULL
+        @input_purges_cleanup_phase(style-classes=column) cleanup_phase: INTEGER
+        @input_purges_cleanup_item(style-classes=column) cleanup_item: BIGINT
+        @input_purges_cleanup_after(style-classes=column) cleanup_after: BIGINT
+    }
+    class input_purge_commands(label="input_purge_commands\nPK: ticket_id, command_id"; style-classes=table) <<table>> {
+        @input_purge_commands_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @input_purge_commands_command_id(style-classes=pk) command_id: TEXT
+    }
+    class input_purge_jobs(label="input_purge_jobs\nPK: request_id\nUQ: rowid"; style-classes=table) <<table>> {
+        @input_purge_jobs_rowid(style-classes=column) rowid: BIGINT
+        @input_purge_jobs_request_id(style-classes=pk) request_id: TEXT
+        @input_purge_jobs_ticket_id(style-classes=fk) ticket_id: TEXT
+        @input_purge_jobs_runner_id(style-classes=column) runner_id: TEXT
+        @input_purge_jobs_complete(style-classes=column) complete: BIGINT
+        @input_purge_jobs_blocker(style-classes=column) blocker: TEXT_NULL
+        @input_purge_jobs_checked_ms(style-classes=column) checked_ms: BIGINT
+    }
+    class task_title_runs(label="task_title_runs\nPK: ticket_id"; style-classes=table) <<table>> {
+        @task_title_runs_ticket_id(style-classes=pk) ticket_id: TEXT
+        @task_title_runs_input(style-classes=column) input: TEXT
+        @task_title_runs_max_parallel(style-classes=column) max_parallel: SMALLINT_NULL
+        @task_title_runs_command_id(style-classes=column) command_id: TEXT
+        @task_title_runs_resolved(style-classes=column) resolved: BOOLEAN
+        @task_title_runs_after_ms(style-classes=column) after_ms: NUMERIC_20_0
+        @task_title_runs_attempts(style-classes=column) attempts: BIGINT
+        @task_title_runs_question_id(style-classes=column) question_id: TEXT_NULL
+        @task_title_runs_decision_action(style-classes=column) decision_action: TEXT_NULL
+        @task_title_runs_decision_reason(style-classes=column) decision_reason: TEXT_NULL
+        @task_title_runs_decision_session_id(style-classes=column) decision_session_id: TEXT_NULL
+        @task_title_runs_decision_question(style-classes=column) decision_question: TEXT_NULL
+        @task_title_runs_decision_worktree_prompt(style-classes=column) decision_worktree_prompt: TEXT_NULL
+        @task_title_runs_git_resume(style-classes=column) git_resume: BOOLEAN_NULL
+        @task_title_runs_git_commit(style-classes=column) git_commit: BOOLEAN_NULL
+        @task_title_runs_git_commit_message(style-classes=column) git_commit_message: TEXT_NULL
+        @task_title_runs_git_tag_kind(style-classes=column) git_tag_kind: TEXT_NULL
+        @task_title_runs_git_tag_name(style-classes=column) git_tag_name: TEXT_NULL
+        @task_title_runs_git_push(style-classes=column) git_push: BOOLEAN_NULL
+        @task_title_runs_git_remote(style-classes=column) git_remote: TEXT_NULL
+    }
+    class input_purge_job_commands(label="input_purge_job_commands\nPK: request_id, position"; style-classes=table) <<table>> {
+        @input_purge_job_commands_request_id(style-classes=pk_fk) request_id: TEXT
+        @input_purge_job_commands_position(style-classes=pk) position: BIGINT
+        @input_purge_job_commands_command_id(style-classes=column) command_id: TEXT
+        @input_purge_job_commands_root_command_id(style-classes=column) root_command_id: TEXT
+        @input_purge_job_commands_ownership_epoch(style-classes=column) ownership_epoch: BIGINT
+        @input_purge_job_commands_may_have_session(style-classes=column) may_have_session: BOOLEAN
+    }
+    class input_blobs(label="input_blobs\nPK: digest"; style-classes=table) <<table>> {
+        @input_blobs_digest(style-classes=pk) digest: TEXT
+        @input_blobs_content(style-classes=column) content: BYTEA
+    }
+    class project_runner_bindings(label="project_runner_bindings\nPK: project_id, runner_id"; style-classes=table) <<table>> {
+        @project_runner_bindings_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_runner_bindings_runner_id(style-classes=pk) runner_id: TEXT
+        @project_runner_bindings_repository_path(style-classes=column) repository_path: TEXT
+        @project_runner_bindings_service_registration(style-classes=column) service_registration: TEXT
+    }
+    class project_mirrors(label="project_mirrors\nPK: project_id, runner_id"; style-classes=table) <<table>> {
+        @project_mirrors_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_mirrors_runner_id(style-classes=pk) runner_id: TEXT
+        @project_mirrors_path(style-classes=column) path: TEXT
+    }
+    class project_setups(label="project_setups\nPK: project_id"; style-classes=table) <<table>> {
+        @project_setups_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_setups_runner_id(style-classes=column) runner_id: TEXT
+        @project_setups_repository_source(style-classes=column) repository_source: TEXT
+        @project_setups_repository_path(style-classes=column) repository_path: TEXT
+        @project_setups_service_registration(style-classes=column) service_registration: TEXT
+        @project_setups_harness_enabled(style-classes=column) harness_enabled: BOOLEAN
+        @project_setups_harness_instructions_present(style-classes=column) harness_instructions_present: BOOLEAN
+        @project_setups_harness_mcp_present(style-classes=column) harness_mcp_present: BOOLEAN
+        @project_setups_harness_servers_present(style-classes=column) harness_servers_present: BOOLEAN
+    }
+    class project_harness_instructions(label="project_harness_instructions\nPK: project_id, position"; style-classes=table) <<table>> {
+        @project_harness_instructions_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_harness_instructions_position(style-classes=pk) position: INTEGER
+        @project_harness_instructions_path_utf8(style-classes=column) path_utf8: BYTEA
+    }
+    class scheduler_policy_runners(label="scheduler_policy_runners\nPK: project_id, position"; style-classes=table) <<table>> {
+        @scheduler_policy_runners_project_id(style-classes=pk_fk) project_id: TEXT
+        @scheduler_policy_runners_position(style-classes=pk) position: BIGINT
+        @scheduler_policy_runners_runner_id(style-classes=column) runner_id: TEXT
+    }
+    class stream_memberships(label="stream_memberships\nPK: stream_id, position"; style-classes=table) <<table>> {
+        @stream_memberships_stream_id(style-classes=pk_fk) stream_id: TEXT
+        @stream_memberships_position(style-classes=pk) position: BIGINT
+        @stream_memberships_ticket_id(style-classes=fk) ticket_id: TEXT
+    }
+    class ticket_dependencies(label="ticket_dependencies\nPK: ticket_id, position"; style-classes=table) <<table>> {
+        @ticket_dependencies_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @ticket_dependencies_position(style-classes=pk) position: BIGINT
+        @ticket_dependencies_dependency_id(style-classes=fk) dependency_id: TEXT
+    }
+    class ticket_attachments(label="ticket_attachments\nPK: ticket_id, kind, position"; style-classes=table) <<table>> {
+        @ticket_attachments_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @ticket_attachments_kind(style-classes=pk) kind: TEXT
+        @ticket_attachments_position(style-classes=pk) position: BIGINT
+        @ticket_attachments_name(style-classes=column) name: TEXT
+        @ticket_attachments_mime(style-classes=column) mime: TEXT
+        @ticket_attachments_blob_digest(style-classes=fk) blob_digest: TEXT
+        @ticket_attachments_encoded_sha256(style-classes=column) encoded_sha256: TEXT
+    }
+    class command_agents(label="command_agents\nPK: command_id"; style-classes=table) <<table>> {
+        @command_agents_command_id(style-classes=pk_fk) command_id: TEXT
+        @command_agents_prompt_utf8(style-classes=column) prompt_utf8: BYTEA
+        @command_agents_user_prompt_utf8(style-classes=column) user_prompt_utf8: BYTEA_NULL
+        @command_agents_role(style-classes=column) role: TEXT
+        @command_agents_read_only(style-classes=column) read_only: BOOLEAN
+        @command_agents_factory_handoff(style-classes=column) factory_handoff: BOOLEAN
+        @command_agents_discussion(style-classes=column) discussion: BOOLEAN
+        @command_agents_manual_turn(style-classes=column) manual_turn: BOOLEAN
+        @command_agents_defer_publication(style-classes=column) defer_publication: BOOLEAN
+        @command_agents_direct_merge_prompt(style-classes=column) direct_merge_prompt: BOOLEAN
+        @command_agents_merge_source(style-classes=column) merge_source: TEXT_NULL
+        @command_agents_merge_parent(style-classes=column) merge_parent: TEXT_NULL
+        @command_agents_approved_publication_source(style-classes=column) approved_publication_source: TEXT_NULL
+        @command_agents_merge_recovery(style-classes=column) merge_recovery: BOOLEAN
+        @command_agents_reviewed_merger(style-classes=column) reviewed_merger: BOOLEAN
+        @command_agents_repo_skills_selected(style-classes=column) repo_skills_selected: BOOLEAN
+        @command_agents_review_of(style-classes=fk) review_of: TEXT_NULL
+        @command_agents_review_source(style-classes=fk) review_source: TEXT_NULL
+        @command_agents_continuation_root(style-classes=fk) continuation_root: TEXT_NULL
+        @command_agents_continuation_previous(style-classes=fk) continuation_previous: TEXT_NULL
+        @command_agents_toolchain(style-classes=column) toolchain: TEXT
+        @command_agents_start_command(style-classes=column) start_command: TEXT
+        @command_agents_test_command(style-classes=column) test_command: TEXT
+        @command_agents_provider_id(style-classes=column) provider_id: TEXT
+        @command_agents_model_id(style-classes=column) model_id: TEXT
+        @command_agents_context_tokenizer(style-classes=column) context_tokenizer: TEXT_NULL
+        @command_agents_context_knowledge_tokens(style-classes=column) context_knowledge_tokens: NUMERIC_20_0_NULL
+    }
+    class command_repo_skills(label="command_repo_skills\nPK: command_id, position"; style-classes=table) <<table>> {
+        @command_repo_skills_command_id(style-classes=pk_fk) command_id: TEXT
+        @command_repo_skills_position(style-classes=pk) position: BIGINT
+        @command_repo_skills_skill_id(style-classes=column) skill_id: TEXT
+    }
+    class command_factory_skills(label="command_factory_skills\nPK: command_id, position"; style-classes=table) <<table>> {
+        @command_factory_skills_command_id(style-classes=pk_fk) command_id: TEXT
+        @command_factory_skills_position(style-classes=pk) position: BIGINT
+        @command_factory_skills_skill_id(style-classes=column) skill_id: TEXT
+        @command_factory_skills_version(style-classes=column) version: BIGINT
+    }
+    class command_local_mcps(label="command_local_mcps\nPK: command_id, position"; style-classes=table) <<table>> {
+        @command_local_mcps_command_id(style-classes=pk_fk) command_id: TEXT
+        @command_local_mcps_position(style-classes=pk) position: BIGINT
+        @command_local_mcps_mcp_id(style-classes=column) mcp_id: TEXT
+        @command_local_mcps_name(style-classes=column) name: TEXT
+        @command_local_mcps_all_runners(style-classes=column) all_runners: BOOLEAN
+    }
+    class command_mcp_arguments(label="command_mcp_arguments\nPK: command_id, mcp_position, position"; style-classes=table) <<table>> {
+        @command_mcp_arguments_command_id(style-classes=pk_fk) command_id: TEXT
+        @command_mcp_arguments_mcp_position(style-classes=pk_fk) mcp_position: BIGINT
+        @command_mcp_arguments_position(style-classes=pk) position: BIGINT
+        @command_mcp_arguments_argument(style-classes=column) argument: TEXT
+    }
+    class command_mcp_runners(label="command_mcp_runners\nPK: command_id, mcp_position, excluded, position"; style-classes=table) <<table>> {
+        @command_mcp_runners_command_id(style-classes=pk_fk) command_id: TEXT
+        @command_mcp_runners_mcp_position(style-classes=pk_fk) mcp_position: BIGINT
+        @command_mcp_runners_excluded(style-classes=pk) excluded: BOOLEAN
+        @command_mcp_runners_position(style-classes=pk) position: BIGINT
+        @command_mcp_runners_runner_id(style-classes=column) runner_id: TEXT
+    }
+    class command_remote_mcps(label="command_remote_mcps\nPK: command_id, position"; style-classes=table) <<table>> {
+        @command_remote_mcps_command_id(style-classes=pk_fk) command_id: TEXT
+        @command_remote_mcps_position(style-classes=pk) position: BIGINT
+        @command_remote_mcps_mcp_id(style-classes=column) mcp_id: TEXT
+        @command_remote_mcps_name(style-classes=column) name: TEXT
+        @command_remote_mcps_revision(style-classes=column) revision: NUMERIC_20_0
+    }
+    class command_attachments(label="command_attachments\nPK: command_id, kind, position"; style-classes=table) <<table>> {
+        @command_attachments_command_id(style-classes=pk_fk) command_id: TEXT
+        @command_attachments_kind(style-classes=pk) kind: TEXT
+        @command_attachments_position(style-classes=pk) position: BIGINT
+        @command_attachments_name(style-classes=column) name: TEXT
+        @command_attachments_mime(style-classes=column) mime: TEXT
+        @command_attachments_blob_digest(style-classes=fk) blob_digest: TEXT
+        @command_attachments_encoded_sha256(style-classes=column) encoded_sha256: TEXT
+    }
+    class command_workspaces(label="command_workspaces\nPK: command_id"; style-classes=table) <<table>> {
+        @command_workspaces_command_id(style-classes=pk_fk) command_id: TEXT
+        @command_workspaces_project_id(style-classes=fk) project_id: TEXT
+        @command_workspaces_branch(style-classes=column) branch: TEXT
+        @command_workspaces_base_branch(style-classes=column) base_branch: TEXT
+        @command_workspaces_checkpoint_command(style-classes=fk) checkpoint_command: TEXT_NULL
+        @command_workspaces_checkpoint_commit(style-classes=column) checkpoint_commit: TEXT_NULL
+        @command_workspaces_checkpoint_sha256(style-classes=column) checkpoint_sha256: TEXT_NULL
+        @command_workspaces_checkpoint_bytes(style-classes=column) checkpoint_bytes: NUMERIC_20_0_NULL
+        @command_workspaces_setup_runner(style-classes=column) setup_runner: TEXT_NULL
+        @command_workspaces_setup_source(style-classes=column) setup_source: TEXT_NULL
+        @command_workspaces_setup_path(style-classes=column) setup_path: TEXT_NULL
+        @command_workspaces_setup_registration(style-classes=column) setup_registration: TEXT_NULL
+        @command_workspaces_setup_harness_enabled(style-classes=column) setup_harness_enabled: BOOLEAN_NULL
+        @command_workspaces_git_present(style-classes=column) git_present: BOOLEAN
+        @command_workspaces_git_resume(style-classes=column) git_resume: BOOLEAN_NULL
+        @command_workspaces_git_commit(style-classes=column) git_commit: BOOLEAN_NULL
+        @command_workspaces_git_commit_message(style-classes=column) git_commit_message: TEXT_NULL
+        @command_workspaces_git_tag_kind(style-classes=column) git_tag_kind: TEXT_NULL
+        @command_workspaces_git_tag_name(style-classes=column) git_tag_name: TEXT_NULL
+        @command_workspaces_git_push(style-classes=column) git_push: BOOLEAN_NULL
+        @command_workspaces_git_remote(style-classes=column) git_remote: TEXT_NULL
+        @command_workspaces_harness_instructions_present(style-classes=column) harness_instructions_present: BOOLEAN
+        @command_workspaces_harness_mcp_present(style-classes=column) harness_mcp_present: BOOLEAN
+        @command_workspaces_harness_servers_present(style-classes=column) harness_servers_present: BOOLEAN
+    }
+    class command_progress(label="command_progress\nPK: command_id"; style-classes=table) <<table>> {
+        @command_progress_command_id(style-classes=pk_fk) command_id: TEXT
+        @command_progress_session_id(style-classes=column) session_id: TEXT
+        @command_progress_message_id(style-classes=column) message_id: TEXT
+        @command_progress_phase(style-classes=column) phase: TEXT
+        @command_progress_summary_utf8(style-classes=column) summary_utf8: BYTEA
+    }
+    class command_results(label="command_results\nPK: command_id"; style-classes=table) <<table>> {
+        @command_results_command_id(style-classes=pk_fk) command_id: TEXT
+        @command_results_kind(style-classes=column) kind: TEXT
+        @command_results_git_summary_utf8(style-classes=column) git_summary_utf8: BYTEA_NULL
+        @command_results_git_succeeded(style-classes=column) git_succeeded: BOOLEAN_NULL
+        @command_results_review_checkpoint(style-classes=fk) review_checkpoint: TEXT_NULL
+        @command_results_target_commit(style-classes=column) target_commit: TEXT_NULL
+        @command_results_candidate_commit(style-classes=column) candidate_commit: TEXT_NULL
+        @command_results_tree(style-classes=column) tree: TEXT_NULL
+        @command_results_image(style-classes=column) image: TEXT_NULL
+        @command_results_test_exit_code(style-classes=column) test_exit_code: INTEGER_NULL
+        @command_results_removal_container(style-classes=column) removal_container: TEXT_NULL
+        @command_results_removal_started_at(style-classes=column) removal_started_at: TEXT_NULL
+        @command_results_removal_daemon(style-classes=column) removal_daemon: TEXT_NULL
+        @command_results_removal_observed_ms(style-classes=column) removal_observed_ms: NUMERIC_20_0_NULL
+        @command_results_log_path(style-classes=column) log_path: TEXT_NULL
+        @command_results_review_command(style-classes=fk) review_command: TEXT_NULL
+        @command_results_target_branch(style-classes=column) target_branch: TEXT_NULL
+        @command_results_previous_commit(style-classes=column) previous_commit: TEXT_NULL
+        @command_results_integration_commit(style-classes=column) integration_commit: TEXT_NULL
+        @command_results_error_utf8(style-classes=column) error_utf8: BYTEA_NULL
+        @command_results_checkpoint_commit(style-classes=column) checkpoint_commit: TEXT_NULL
+        @command_results_checkpoint_parent(style-classes=column) checkpoint_parent: TEXT_NULL
+        @command_results_checkpoint_tree(style-classes=column) checkpoint_tree: TEXT_NULL
+        @command_results_checkpoint_bundle_path(style-classes=column) checkpoint_bundle_path: TEXT_NULL
+        @command_results_checkpoint_sha256(style-classes=column) checkpoint_sha256: TEXT_NULL
+        @command_results_checkpoint_bytes(style-classes=column) checkpoint_bytes: NUMERIC_20_0_NULL
+        @command_results_checkpoint_manifest_path(style-classes=column) checkpoint_manifest_path: TEXT_NULL
+        @command_results_opencode_version(style-classes=column) opencode_version: TEXT_NULL
+        @command_results_workspace_path(style-classes=column) workspace_path: TEXT_NULL
+        @command_results_workspace_branch(style-classes=column) workspace_branch: TEXT_NULL
+        @command_results_workspace_base_commit(style-classes=column) workspace_base_commit: TEXT_NULL
+        @command_results_agent_session_id(style-classes=column) agent_session_id: TEXT_NULL
+        @command_results_agent_message_id(style-classes=column) agent_message_id: TEXT_NULL
+        @command_results_agent_phase(style-classes=column) agent_phase: TEXT_NULL
+        @command_results_agent_summary_utf8(style-classes=column) agent_summary_utf8: BYTEA_NULL
+        @command_results_publication_confirmed(style-classes=column) publication_confirmed: BOOLEAN
+        @command_results_publication_confirmed_prefix(style-classes=column) publication_confirmed_prefix: BOOLEAN
+        @command_results_publication_blocked(style-classes=column) publication_blocked: BOOLEAN
+        @command_results_publication_conflict(style-classes=column) publication_conflict: BOOLEAN
+        @command_results_publication_prepared(style-classes=column) publication_prepared: BOOLEAN
+        @command_results_session_stopped(style-classes=column) session_stopped: BOOLEAN
+        @command_results_unsent_continuation(style-classes=column) unsent_continuation: BOOLEAN
+        @command_results_workspace_identity_failed(style-classes=column) workspace_identity_failed: BOOLEAN
+        @command_results_merger_uncommitted(style-classes=column) merger_uncommitted: BOOLEAN
+        @command_results_old_merger_preflight(style-classes=column) old_merger_preflight: BOOLEAN
+        @command_results_reviewer_action(style-classes=column) reviewer_action: TEXT_NULL
+    }
+    class command_harness_instructions(label="command_harness_instructions\nPK: command_id, position"; style-classes=table) <<table>> {
+        @command_harness_instructions_command_id(style-classes=pk_fk) command_id: TEXT
+        @command_harness_instructions_position(style-classes=pk) position: INTEGER
+        @command_harness_instructions_path_utf8(style-classes=column) path_utf8: BYTEA
+    }
+    class runtime_termination_bindings(label="runtime_termination_bindings\nPK: termination_command_id"; style-classes=table) <<table>> {
+        @runtime_termination_bindings_termination_command_id(style-classes=pk_fk) termination_command_id: TEXT
+        @runtime_termination_bindings_command_id(style-classes=column) command_id: TEXT
+        @runtime_termination_bindings_stream_id(style-classes=column) stream_id: TEXT
+        @runtime_termination_bindings_runner_id(style-classes=column) runner_id: TEXT
+        @runtime_termination_bindings_ownership_epoch(style-classes=column) ownership_epoch: NUMERIC_20_0
+        @runtime_termination_bindings_container_id(style-classes=column) container_id: TEXT
+        @runtime_termination_bindings_started_at(style-classes=column) started_at: TEXT
+        @runtime_termination_bindings_daemon_id(style-classes=column) daemon_id: TEXT
+        @runtime_termination_bindings_endpoint(style-classes=column) endpoint: TEXT
+        @runtime_termination_bindings_workspace(style-classes=column) workspace: TEXT
+    }
+    class runtime_termination_results(label="runtime_termination_results\nPK: command_id"; style-classes=table) <<table>> {
+        @runtime_termination_results_command_id(style-classes=pk_fk) command_id: TEXT
+        @runtime_termination_results_kind(style-classes=column) kind: TEXT
+        @runtime_termination_results_git_summary_utf8(style-classes=column) git_summary_utf8: BYTEA_NULL
+        @runtime_termination_results_git_succeeded(style-classes=column) git_succeeded: BOOLEAN_NULL
+        @runtime_termination_results_review_checkpoint(style-classes=fk) review_checkpoint: TEXT_NULL
+        @runtime_termination_results_target_commit(style-classes=column) target_commit: TEXT_NULL
+        @runtime_termination_results_candidate_commit(style-classes=column) candidate_commit: TEXT_NULL
+        @runtime_termination_results_tree(style-classes=column) tree: TEXT_NULL
+        @runtime_termination_results_image(style-classes=column) image: TEXT_NULL
+        @runtime_termination_results_test_exit_code(style-classes=column) test_exit_code: INTEGER_NULL
+        @runtime_termination_results_removal_container(style-classes=column) removal_container: TEXT_NULL
+        @runtime_termination_results_removal_started_at(style-classes=column) removal_started_at: TEXT_NULL
+        @runtime_termination_results_removal_daemon(style-classes=column) removal_daemon: TEXT_NULL
+        @runtime_termination_results_removal_observed_ms(style-classes=column) removal_observed_ms: NUMERIC_20_0_NULL
+        @runtime_termination_results_log_path(style-classes=column) log_path: TEXT_NULL
+        @runtime_termination_results_review_command(style-classes=fk) review_command: TEXT_NULL
+        @runtime_termination_results_target_branch(style-classes=column) target_branch: TEXT_NULL
+        @runtime_termination_results_previous_commit(style-classes=column) previous_commit: TEXT_NULL
+        @runtime_termination_results_integration_commit(style-classes=column) integration_commit: TEXT_NULL
+        @runtime_termination_results_error_utf8(style-classes=column) error_utf8: BYTEA_NULL
+        @runtime_termination_results_checkpoint_commit(style-classes=column) checkpoint_commit: TEXT_NULL
+        @runtime_termination_results_checkpoint_parent(style-classes=column) checkpoint_parent: TEXT_NULL
+        @runtime_termination_results_checkpoint_tree(style-classes=column) checkpoint_tree: TEXT_NULL
+        @runtime_termination_results_checkpoint_bundle_path(style-classes=column) checkpoint_bundle_path: TEXT_NULL
+        @runtime_termination_results_checkpoint_sha256(style-classes=column) checkpoint_sha256: TEXT_NULL
+        @runtime_termination_results_checkpoint_bytes(style-classes=column) checkpoint_bytes: NUMERIC_20_0_NULL
+        @runtime_termination_results_checkpoint_manifest_path(style-classes=column) checkpoint_manifest_path: TEXT_NULL
+        @runtime_termination_results_opencode_version(style-classes=column) opencode_version: TEXT_NULL
+        @runtime_termination_results_workspace_path(style-classes=column) workspace_path: TEXT_NULL
+        @runtime_termination_results_workspace_branch(style-classes=column) workspace_branch: TEXT_NULL
+        @runtime_termination_results_workspace_base_commit(style-classes=column) workspace_base_commit: TEXT_NULL
+        @runtime_termination_results_agent_session_id(style-classes=column) agent_session_id: TEXT_NULL
+        @runtime_termination_results_agent_message_id(style-classes=column) agent_message_id: TEXT_NULL
+        @runtime_termination_results_agent_phase(style-classes=column) agent_phase: TEXT_NULL
+        @runtime_termination_results_agent_summary_utf8(style-classes=column) agent_summary_utf8: BYTEA_NULL
+        @runtime_termination_results_publication_confirmed(style-classes=column) publication_confirmed: BOOLEAN
+        @runtime_termination_results_publication_confirmed_prefix(style-classes=column) publication_confirmed_prefix: BOOLEAN
+        @runtime_termination_results_publication_blocked(style-classes=column) publication_blocked: BOOLEAN
+        @runtime_termination_results_publication_conflict(style-classes=column) publication_conflict: BOOLEAN
+        @runtime_termination_results_publication_prepared(style-classes=column) publication_prepared: BOOLEAN
+        @runtime_termination_results_session_stopped(style-classes=column) session_stopped: BOOLEAN
+        @runtime_termination_results_unsent_continuation(style-classes=column) unsent_continuation: BOOLEAN
+        @runtime_termination_results_workspace_identity_failed(style-classes=column) workspace_identity_failed: BOOLEAN
+        @runtime_termination_results_merger_uncommitted(style-classes=column) merger_uncommitted: BOOLEAN
+        @runtime_termination_results_old_merger_preflight(style-classes=column) old_merger_preflight: BOOLEAN
+        @runtime_termination_results_reviewer_action(style-classes=column) reviewer_action: TEXT_NULL
+    }
+    class checkpoint_source_commands(label="checkpoint_source_commands\nPK: command_id, position"; style-classes=table) <<table>> {
+        @checkpoint_source_commands_command_id(style-classes=pk_fk) command_id: TEXT
+        @checkpoint_source_commands_position(style-classes=pk) position: BIGINT
+        @checkpoint_source_commands_source_id(style-classes=fk) source_id: TEXT
+    }
+    class checkpoint_context_tickets(label="checkpoint_context_tickets\nPK: command_id, position"; style-classes=table) <<table>> {
+        @checkpoint_context_tickets_command_id(style-classes=pk_fk) command_id: TEXT
+        @checkpoint_context_tickets_position(style-classes=pk) position: BIGINT
+        @checkpoint_context_tickets_ticket_id(style-classes=fk) ticket_id: TEXT
+    }
+    class checkpoint_removal_proofs(label="checkpoint_removal_proofs\nPK: command_id, position"; style-classes=table) <<table>> {
+        @checkpoint_removal_proofs_command_id(style-classes=pk_fk) command_id: TEXT
+        @checkpoint_removal_proofs_position(style-classes=pk) position: BIGINT
+        @checkpoint_removal_proofs_container_id(style-classes=column) container_id: TEXT
+        @checkpoint_removal_proofs_started_at(style-classes=column) started_at: TEXT
+        @checkpoint_removal_proofs_daemon_id(style-classes=column) daemon_id: TEXT
+        @checkpoint_removal_proofs_observed_ms(style-classes=column) observed_ms: NUMERIC_20_0
+    }
+    class project_release_attributes(label="project_release_attributes\nPK: release_id, attr_key"; style-classes=table) <<table>> {
+        @project_release_attributes_release_id(style-classes=pk_fk) release_id: TEXT
+        @project_release_attributes_attr_key(style-classes=pk) attr_key: TEXT
+        @project_release_attributes_value_kind(style-classes=column) value_kind: TEXT
+        @project_release_attributes_bool_value(style-classes=column) bool_value: BOOLEAN_NULL
+        @project_release_attributes_int_value(style-classes=column) int_value: BIGINT_NULL
+        @project_release_attributes_uint_value(style-classes=column) uint_value: NUMERIC_20_0_NULL
+        @project_release_attributes_float_value(style-classes=column) float_value: DOUBLE_PRECISION_NULL
+        @project_release_attributes_text_value(style-classes=column) text_value: TEXT_NULL
+    }
+    class factory_model_accesses(label="factory_model_accesses\nPK: position\nUQ: access_id"; style-classes=table) <<table>> {
+        @factory_model_accesses_position(style-classes=pk) position: BIGINT
+        @factory_model_accesses_access_id(style-classes=column) access_id: TEXT
+        @factory_model_accesses_name(style-classes=column) name: TEXT
+    }
+    class factory_model_access_models(label="factory_model_access_models\nPK: access_id, position"; style-classes=table) <<table>> {
+        @factory_model_access_models_access_id(style-classes=pk_fk) access_id: TEXT
+        @factory_model_access_models_position(style-classes=pk) position: BIGINT
+        @factory_model_access_models_model_id(style-classes=column) model_id: TEXT
+        @factory_model_access_models_transport(style-classes=column) transport: TEXT_NULL
+    }
+    class project_repo_skills(label="project_repo_skills\nPK: project_id, position"; style-classes=table) <<table>> {
+        @project_repo_skills_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_repo_skills_position(style-classes=pk) position: BIGINT
+        @project_repo_skills_skill_id(style-classes=column) skill_id: TEXT
+    }
+    class project_factory_skills(label="project_factory_skills\nPK: project_id, position"; style-classes=table) <<table>> {
+        @project_factory_skills_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_factory_skills_position(style-classes=pk) position: BIGINT
+        @project_factory_skills_skill_id(style-classes=column) skill_id: TEXT
+        @project_factory_skills_version(style-classes=column) version: BIGINT
+    }
+    class task_repo_skills(label="task_repo_skills\nPK: ticket_id, position"; style-classes=table) <<table>> {
+        @task_repo_skills_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @task_repo_skills_position(style-classes=pk) position: BIGINT
+        @task_repo_skills_skill_id(style-classes=column) skill_id: TEXT
+    }
+    class task_factory_skills(label="task_factory_skills\nPK: ticket_id, position"; style-classes=table) <<table>> {
+        @task_factory_skills_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @task_factory_skills_position(style-classes=pk) position: BIGINT
+        @task_factory_skills_skill_id(style-classes=column) skill_id: TEXT
+        @task_factory_skills_version(style-classes=column) version: BIGINT
+    }
+    class factory_skill_files(label="factory_skill_files\nPK: skill_id, version, position\nUQ: skill_id, version, path"; style-classes=table) <<table>> {
+        @factory_skill_files_skill_id(style-classes=pk_fk) skill_id: TEXT
+        @factory_skill_files_version(style-classes=pk_fk) version: BIGINT
+        @factory_skill_files_position(style-classes=pk) position: BIGINT
+        @factory_skill_files_path(style-classes=column) path: TEXT
+        @factory_skill_files_content_utf8(style-classes=column) content_utf8: BYTEA
+    }
+    class local_mcp_entries(label="local_mcp_entries\nPK: position\nUQ: mcp_id"; style-classes=table) <<table>> {
+        @local_mcp_entries_position(style-classes=pk) position: BIGINT
+        @local_mcp_entries_mcp_id(style-classes=column) mcp_id: TEXT
+        @local_mcp_entries_name(style-classes=column) name: TEXT
+        @local_mcp_entries_all_runners(style-classes=column) all_runners: BOOLEAN
+    }
+    class local_mcp_arguments(label="local_mcp_arguments\nPK: mcp_id, position"; style-classes=table) <<table>> {
+        @local_mcp_arguments_mcp_id(style-classes=pk_fk) mcp_id: TEXT
+        @local_mcp_arguments_position(style-classes=pk) position: BIGINT
+        @local_mcp_arguments_argument(style-classes=column) argument: TEXT
+    }
+    class local_mcp_runners(label="local_mcp_runners\nPK: mcp_id, excluded, position"; style-classes=table) <<table>> {
+        @local_mcp_runners_mcp_id(style-classes=pk_fk) mcp_id: TEXT
+        @local_mcp_runners_excluded(style-classes=pk) excluded: BOOLEAN
+        @local_mcp_runners_position(style-classes=pk) position: BIGINT
+        @local_mcp_runners_runner_id(style-classes=column) runner_id: TEXT
+    }
+    class project_mcp_grants(label="project_mcp_grants\nPK: project_id, required, position"; style-classes=table) <<table>> {
+        @project_mcp_grants_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_mcp_grants_required(style-classes=pk) required: BOOLEAN
+        @project_mcp_grants_position(style-classes=pk) position: BIGINT
+        @project_mcp_grants_mcp_id(style-classes=column) mcp_id: TEXT
+    }
+    class task_mcp_entries(label="task_mcp_entries\nPK: ticket_id, position"; style-classes=table) <<table>> {
+        @task_mcp_entries_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @task_mcp_entries_position(style-classes=pk) position: BIGINT
+        @task_mcp_entries_mcp_id(style-classes=column) mcp_id: TEXT
+        @task_mcp_entries_name(style-classes=column) name: TEXT
+        @task_mcp_entries_all_runners(style-classes=column) all_runners: BOOLEAN
+    }
+    class task_mcp_arguments(label="task_mcp_arguments\nPK: ticket_id, mcp_position, position"; style-classes=table) <<table>> {
+        @task_mcp_arguments_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @task_mcp_arguments_mcp_position(style-classes=pk_fk) mcp_position: BIGINT
+        @task_mcp_arguments_position(style-classes=pk) position: BIGINT
+        @task_mcp_arguments_argument(style-classes=column) argument: TEXT
+    }
+    class task_mcp_runners(label="task_mcp_runners\nPK: ticket_id, mcp_position, excluded, position"; style-classes=table) <<table>> {
+        @task_mcp_runners_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @task_mcp_runners_mcp_position(style-classes=pk_fk) mcp_position: BIGINT
+        @task_mcp_runners_excluded(style-classes=pk) excluded: BOOLEAN
+        @task_mcp_runners_position(style-classes=pk) position: BIGINT
+        @task_mcp_runners_runner_id(style-classes=column) runner_id: TEXT
+    }
+    class task_remote_mcps(label="task_remote_mcps\nPK: ticket_id, position"; style-classes=table) <<table>> {
+        @task_remote_mcps_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @task_remote_mcps_position(style-classes=pk) position: BIGINT
+        @task_remote_mcps_mcp_id(style-classes=column) mcp_id: TEXT
+        @task_remote_mcps_name(style-classes=column) name: TEXT
+        @task_remote_mcps_revision(style-classes=column) revision: NUMERIC_20_0
+    }
+    class task_optional_mcps(label="task_optional_mcps\nPK: ticket_id, position"; style-classes=table) <<table>> {
+        @task_optional_mcps_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @task_optional_mcps_position(style-classes=pk) position: BIGINT
+        @task_optional_mcps_mcp_id(style-classes=column) mcp_id: TEXT
+    }
+    class direct_optional_mcps(label="direct_optional_mcps\nPK: direct_id, position"; style-classes=table) <<table>> {
+        @direct_optional_mcps_direct_id(style-classes=pk_fk) direct_id: TEXT
+        @direct_optional_mcps_position(style-classes=pk) position: BIGINT
+        @direct_optional_mcps_mcp_id(style-classes=column) mcp_id: TEXT
+    }
+    class direct_pending_turns(label="direct_pending_turns\nPK: direct_id"; style-classes=table) <<table>> {
+        @direct_pending_turns_direct_id(style-classes=pk_fk) direct_id: TEXT
+        @direct_pending_turns_prompt_utf8(style-classes=column) prompt_utf8: BYTEA
+        @direct_pending_turns_mcps_pinned(style-classes=column) mcps_pinned: BOOLEAN
+    }
+    class direct_pending_attachments(label="direct_pending_attachments\nPK: direct_id, kind, position"; style-classes=table) <<table>> {
+        @direct_pending_attachments_direct_id(style-classes=pk_fk) direct_id: TEXT
+        @direct_pending_attachments_kind(style-classes=pk) kind: TEXT
+        @direct_pending_attachments_position(style-classes=pk) position: BIGINT
+        @direct_pending_attachments_name(style-classes=column) name: TEXT
+        @direct_pending_attachments_mime(style-classes=column) mime: TEXT
+        @direct_pending_attachments_blob_digest(style-classes=fk) blob_digest: TEXT
+    }
+    class direct_pending_local_mcps(label="direct_pending_local_mcps\nPK: direct_id, position"; style-classes=table) <<table>> {
+        @direct_pending_local_mcps_direct_id(style-classes=pk_fk) direct_id: TEXT
+        @direct_pending_local_mcps_position(style-classes=pk) position: BIGINT
+        @direct_pending_local_mcps_mcp_id(style-classes=column) mcp_id: TEXT
+        @direct_pending_local_mcps_name(style-classes=column) name: TEXT
+        @direct_pending_local_mcps_all_runners(style-classes=column) all_runners: BOOLEAN
+    }
+    class direct_pending_mcp_arguments(label="direct_pending_mcp_arguments\nPK: direct_id, mcp_position, position"; style-classes=table) <<table>> {
+        @direct_pending_mcp_arguments_direct_id(style-classes=pk_fk) direct_id: TEXT
+        @direct_pending_mcp_arguments_mcp_position(style-classes=pk_fk) mcp_position: BIGINT
+        @direct_pending_mcp_arguments_position(style-classes=pk) position: BIGINT
+        @direct_pending_mcp_arguments_argument(style-classes=column) argument: TEXT
+    }
+    class direct_pending_mcp_runners(label="direct_pending_mcp_runners\nPK: direct_id, mcp_position, excluded, position"; style-classes=table) <<table>> {
+        @direct_pending_mcp_runners_direct_id(style-classes=pk_fk) direct_id: TEXT
+        @direct_pending_mcp_runners_mcp_position(style-classes=pk_fk) mcp_position: BIGINT
+        @direct_pending_mcp_runners_excluded(style-classes=pk) excluded: BOOLEAN
+        @direct_pending_mcp_runners_position(style-classes=pk) position: BIGINT
+        @direct_pending_mcp_runners_runner_id(style-classes=column) runner_id: TEXT
+    }
+    class direct_pending_remote_mcps(label="direct_pending_remote_mcps\nPK: direct_id, position"; style-classes=table) <<table>> {
+        @direct_pending_remote_mcps_direct_id(style-classes=pk_fk) direct_id: TEXT
+        @direct_pending_remote_mcps_position(style-classes=pk) position: BIGINT
+        @direct_pending_remote_mcps_mcp_id(style-classes=column) mcp_id: TEXT
+        @direct_pending_remote_mcps_name(style-classes=column) name: TEXT
+        @direct_pending_remote_mcps_revision(style-classes=column) revision: NUMERIC_20_0
+    }
+    class draft_reset_mergers(label="draft_reset_mergers\nPK: request_id, position"; style-classes=table) <<table>> {
+        @draft_reset_mergers_request_id(style-classes=pk_fk) request_id: TEXT
+        @draft_reset_mergers_position(style-classes=pk) position: BIGINT
+        @draft_reset_mergers_command_id(style-classes=fk) command_id: TEXT
+    }
+    class session_prompt_queue_attachments(label="session_prompt_queue_attachments\nPK: sequence, kind, position"; style-classes=table) <<table>> {
+        @session_prompt_queue_attachments_sequence(style-classes=pk_fk) sequence: BIGINT
+        @session_prompt_queue_attachments_kind(style-classes=pk) kind: TEXT
+        @session_prompt_queue_attachments_position(style-classes=pk) position: BIGINT
+        @session_prompt_queue_attachments_name(style-classes=column) name: TEXT
+        @session_prompt_queue_attachments_mime(style-classes=column) mime: TEXT
+        @session_prompt_queue_attachments_blob_digest(style-classes=fk) blob_digest: TEXT
+    }
+    class deferred_turn_workspaces(label="deferred_turn_workspaces\nPK: root_id"; style-classes=table) <<table>> {
+        @deferred_turn_workspaces_root_id(style-classes=pk_fk) root_id: TEXT
+        @deferred_turn_workspaces_project_id(style-classes=column) project_id: TEXT
+        @deferred_turn_workspaces_branch(style-classes=column) branch: TEXT
+        @deferred_turn_workspaces_base_branch(style-classes=column) base_branch: TEXT
+        @deferred_turn_workspaces_checkpoint_command(style-classes=column) checkpoint_command: TEXT_NULL
+        @deferred_turn_workspaces_checkpoint_commit(style-classes=column) checkpoint_commit: TEXT_NULL
+        @deferred_turn_workspaces_checkpoint_sha256(style-classes=column) checkpoint_sha256: TEXT_NULL
+        @deferred_turn_workspaces_checkpoint_bytes(style-classes=column) checkpoint_bytes: NUMERIC_20_0_NULL
+        @deferred_turn_workspaces_setup_runner(style-classes=column) setup_runner: TEXT_NULL
+        @deferred_turn_workspaces_setup_source(style-classes=column) setup_source: TEXT_NULL
+        @deferred_turn_workspaces_setup_path(style-classes=column) setup_path: TEXT_NULL
+        @deferred_turn_workspaces_setup_registration(style-classes=column) setup_registration: TEXT_NULL
+        @deferred_turn_workspaces_setup_harness_enabled(style-classes=column) setup_harness_enabled: BOOLEAN_NULL
+        @deferred_turn_workspaces_git_present(style-classes=column) git_present: BOOLEAN
+        @deferred_turn_workspaces_git_resume(style-classes=column) git_resume: BOOLEAN_NULL
+        @deferred_turn_workspaces_git_commit(style-classes=column) git_commit: BOOLEAN_NULL
+        @deferred_turn_workspaces_git_commit_message(style-classes=column) git_commit_message: TEXT_NULL
+        @deferred_turn_workspaces_git_tag_kind(style-classes=column) git_tag_kind: TEXT_NULL
+        @deferred_turn_workspaces_git_tag_name(style-classes=column) git_tag_name: TEXT_NULL
+        @deferred_turn_workspaces_git_push(style-classes=column) git_push: BOOLEAN_NULL
+        @deferred_turn_workspaces_git_remote(style-classes=column) git_remote: TEXT_NULL
+    }
+    class deferred_turn_agents(label="deferred_turn_agents\nPK: root_id"; style-classes=table) <<table>> {
+        @deferred_turn_agents_root_id(style-classes=pk_fk) root_id: TEXT
+        @deferred_turn_agents_prompt_utf8(style-classes=column) prompt_utf8: BYTEA
+        @deferred_turn_agents_user_prompt_utf8(style-classes=column) user_prompt_utf8: BYTEA_NULL
+        @deferred_turn_agents_role(style-classes=column) role: TEXT
+        @deferred_turn_agents_read_only(style-classes=column) read_only: BOOLEAN
+        @deferred_turn_agents_factory_handoff(style-classes=column) factory_handoff: BOOLEAN
+        @deferred_turn_agents_discussion(style-classes=column) discussion: BOOLEAN
+        @deferred_turn_agents_manual_turn(style-classes=column) manual_turn: BOOLEAN
+        @deferred_turn_agents_defer_publication(style-classes=column) defer_publication: BOOLEAN
+        @deferred_turn_agents_repo_skills_selected(style-classes=column) repo_skills_selected: BOOLEAN
+        @deferred_turn_agents_review_of(style-classes=column) review_of: TEXT_NULL
+        @deferred_turn_agents_review_source(style-classes=column) review_source: TEXT_NULL
+        @deferred_turn_agents_continuation_root(style-classes=column) continuation_root: TEXT_NULL
+        @deferred_turn_agents_continuation_previous(style-classes=column) continuation_previous: TEXT_NULL
+        @deferred_turn_agents_toolchain(style-classes=column) toolchain: TEXT
+        @deferred_turn_agents_start_command(style-classes=column) start_command: TEXT
+        @deferred_turn_agents_test_command(style-classes=column) test_command: TEXT
+        @deferred_turn_agents_provider_id(style-classes=column) provider_id: TEXT
+        @deferred_turn_agents_model_id(style-classes=column) model_id: TEXT
+        @deferred_turn_agents_context_tokenizer(style-classes=column) context_tokenizer: TEXT_NULL
+        @deferred_turn_agents_context_knowledge_tokens(style-classes=column) context_knowledge_tokens: NUMERIC_20_0_NULL
+    }
+    class deferred_turn_repo_skills(label="deferred_turn_repo_skills\nPK: root_id, position"; style-classes=table) <<table>> {
+        @deferred_turn_repo_skills_root_id(style-classes=pk_fk) root_id: TEXT
+        @deferred_turn_repo_skills_position(style-classes=pk) position: BIGINT
+        @deferred_turn_repo_skills_skill_id(style-classes=column) skill_id: TEXT
+    }
+    class deferred_turn_factory_skills(label="deferred_turn_factory_skills\nPK: root_id, position"; style-classes=table) <<table>> {
+        @deferred_turn_factory_skills_root_id(style-classes=pk_fk) root_id: TEXT
+        @deferred_turn_factory_skills_position(style-classes=pk) position: BIGINT
+        @deferred_turn_factory_skills_skill_id(style-classes=column) skill_id: TEXT
+        @deferred_turn_factory_skills_version(style-classes=column) version: BIGINT
+    }
+    class deferred_turn_local_mcps(label="deferred_turn_local_mcps\nPK: root_id, position"; style-classes=table) <<table>> {
+        @deferred_turn_local_mcps_root_id(style-classes=pk_fk) root_id: TEXT
+        @deferred_turn_local_mcps_position(style-classes=pk) position: BIGINT
+        @deferred_turn_local_mcps_mcp_id(style-classes=column) mcp_id: TEXT
+        @deferred_turn_local_mcps_name(style-classes=column) name: TEXT
+        @deferred_turn_local_mcps_all_runners(style-classes=column) all_runners: BOOLEAN
+    }
+    class deferred_turn_mcp_arguments(label="deferred_turn_mcp_arguments\nPK: root_id, mcp_position, position"; style-classes=table) <<table>> {
+        @deferred_turn_mcp_arguments_root_id(style-classes=pk_fk) root_id: TEXT
+        @deferred_turn_mcp_arguments_mcp_position(style-classes=pk_fk) mcp_position: BIGINT
+        @deferred_turn_mcp_arguments_position(style-classes=pk) position: BIGINT
+        @deferred_turn_mcp_arguments_argument(style-classes=column) argument: TEXT
+    }
+    class deferred_turn_mcp_runners(label="deferred_turn_mcp_runners\nPK: root_id, mcp_position, excluded, position"; style-classes=table) <<table>> {
+        @deferred_turn_mcp_runners_root_id(style-classes=pk_fk) root_id: TEXT
+        @deferred_turn_mcp_runners_mcp_position(style-classes=pk_fk) mcp_position: BIGINT
+        @deferred_turn_mcp_runners_excluded(style-classes=pk) excluded: BOOLEAN
+        @deferred_turn_mcp_runners_position(style-classes=pk) position: BIGINT
+        @deferred_turn_mcp_runners_runner_id(style-classes=column) runner_id: TEXT
+    }
+    class deferred_turn_remote_mcps(label="deferred_turn_remote_mcps\nPK: root_id, position"; style-classes=table) <<table>> {
+        @deferred_turn_remote_mcps_root_id(style-classes=pk_fk) root_id: TEXT
+        @deferred_turn_remote_mcps_position(style-classes=pk) position: BIGINT
+        @deferred_turn_remote_mcps_mcp_id(style-classes=column) mcp_id: TEXT
+        @deferred_turn_remote_mcps_name(style-classes=column) name: TEXT
+        @deferred_turn_remote_mcps_revision(style-classes=column) revision: NUMERIC_20_0
+    }
+    class deferred_turn_attachments(label="deferred_turn_attachments\nPK: root_id, kind, position"; style-classes=table) <<table>> {
+        @deferred_turn_attachments_root_id(style-classes=pk_fk) root_id: TEXT
+        @deferred_turn_attachments_kind(style-classes=pk) kind: TEXT
+        @deferred_turn_attachments_position(style-classes=pk) position: BIGINT
+        @deferred_turn_attachments_name(style-classes=column) name: TEXT
+        @deferred_turn_attachments_mime(style-classes=column) mime: TEXT
+        @deferred_turn_attachments_blob_digest(style-classes=fk) blob_digest: TEXT
+    }
+    class task_routing_candidates(label="task_routing_candidates\nPK: ticket_id, position"; style-classes=table) <<table>> {
+        @task_routing_candidates_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @task_routing_candidates_position(style-classes=pk) position: BIGINT
+        @task_routing_candidates_command_id(style-classes=column) command_id: TEXT
+    }
+    class task_title_candidates(label="task_title_candidates\nPK: ticket_id, position"; style-classes=table) <<table>> {
+        @task_title_candidates_ticket_id(style-classes=pk_fk) ticket_id: TEXT
+        @task_title_candidates_position(style-classes=pk) position: BIGINT
+        @task_title_candidates_command_id(style-classes=column) command_id: TEXT
+    }
+    class memory_evaluation_candidates(label="memory_evaluation_candidates\nPK: source_command_id, position"; style-classes=table) <<table>> {
+        @memory_evaluation_candidates_source_command_id(style-classes=pk_fk) source_command_id: TEXT
+        @memory_evaluation_candidates_position(style-classes=pk) position: BIGINT
+        @memory_evaluation_candidates_knowledge_id(style-classes=column) knowledge_id: TEXT
+        @memory_evaluation_candidates_expected_revision(style-classes=column) expected_revision: NUMERIC_20_0
+    }
+    class question_payload_nodes(label="question_payload_nodes\nPK: question_id, node_id"; style-classes=table) <<table>> {
+        @question_payload_nodes_question_id(style-classes=pk_fk) question_id: TEXT
+        @question_payload_nodes_node_id(style-classes=pk) node_id: INTEGER
+        @question_payload_nodes_parent_id(style-classes=column) parent_id: INTEGER_NULL
+        @question_payload_nodes_key_utf8(style-classes=column) key_utf8: BYTEA_NULL
+        @question_payload_nodes_array_index(style-classes=column) array_index: INTEGER_NULL
+        @question_payload_nodes_value_kind(style-classes=column) value_kind: TEXT
+        @question_payload_nodes_bool_value(style-classes=column) bool_value: BOOLEAN_NULL
+        @question_payload_nodes_int_value(style-classes=column) int_value: BIGINT_NULL
+        @question_payload_nodes_uint_value(style-classes=column) uint_value: NUMERIC_20_0_NULL
+        @question_payload_nodes_float_value(style-classes=column) float_value: DOUBLE_PRECISION_NULL
+        @question_payload_nodes_text_utf8(style-classes=column) text_utf8: BYTEA_NULL
+    }
+    class question_answer_nodes(label="question_answer_nodes\nPK: question_id, node_id"; style-classes=table) <<table>> {
+        @question_answer_nodes_question_id(style-classes=pk_fk) question_id: TEXT
+        @question_answer_nodes_node_id(style-classes=pk) node_id: INTEGER
+        @question_answer_nodes_parent_id(style-classes=column) parent_id: INTEGER_NULL
+        @question_answer_nodes_key_utf8(style-classes=column) key_utf8: BYTEA_NULL
+        @question_answer_nodes_array_index(style-classes=column) array_index: INTEGER_NULL
+        @question_answer_nodes_value_kind(style-classes=column) value_kind: TEXT
+        @question_answer_nodes_bool_value(style-classes=column) bool_value: BOOLEAN_NULL
+        @question_answer_nodes_int_value(style-classes=column) int_value: BIGINT_NULL
+        @question_answer_nodes_uint_value(style-classes=column) uint_value: NUMERIC_20_0_NULL
+        @question_answer_nodes_float_value(style-classes=column) float_value: DOUBLE_PRECISION_NULL
+        @question_answer_nodes_text_utf8(style-classes=column) text_utf8: BYTEA_NULL
+    }
+    class archive_message_file_refs(label="archive_message_file_refs\nPK: sequence, position"; style-classes=table) <<table>> {
+        @archive_message_file_refs_sequence(style-classes=pk_fk) sequence: BIGINT
+        @archive_message_file_refs_position(style-classes=pk) position: INTEGER
+        @archive_message_file_refs_uri(style-classes=column) uri: TEXT
+        @archive_message_file_refs_name(style-classes=column) name: TEXT
+        @archive_message_file_refs_mime(style-classes=column) mime: TEXT
+    }
+    class archive_message_nodes(label="archive_message_nodes\nPK: sequence, node_id"; style-classes=table) <<table>> {
+        @archive_message_nodes_sequence(style-classes=pk_fk) sequence: BIGINT
+        @archive_message_nodes_node_id(style-classes=pk) node_id: INTEGER
+        @archive_message_nodes_parent_id(style-classes=column) parent_id: INTEGER_NULL
+        @archive_message_nodes_key_utf8(style-classes=column) key_utf8: BYTEA_NULL
+        @archive_message_nodes_array_index(style-classes=column) array_index: INTEGER_NULL
+        @archive_message_nodes_value_kind(style-classes=column) value_kind: TEXT
+        @archive_message_nodes_bool_value(style-classes=column) bool_value: BOOLEAN_NULL
+        @archive_message_nodes_int_value(style-classes=column) int_value: BIGINT_NULL
+        @archive_message_nodes_uint_value(style-classes=column) uint_value: NUMERIC_20_0_NULL
+        @archive_message_nodes_float_value(style-classes=column) float_value: DOUBLE_PRECISION_NULL
+        @archive_message_nodes_text_utf8(style-classes=column) text_utf8: BYTEA_NULL
+    }
+    class event_input_hashes(label="event_input_hashes\nPK: sequence, digest"; style-classes=table) <<table>> {
+        @event_input_hashes_sequence(style-classes=pk_fk) sequence: BIGINT
+        @event_input_hashes_digest(style-classes=pk) digest: TEXT
+    }
+    class event_nodes(label="event_nodes\nPK: sequence, node_id"; style-classes=table) <<table>> {
+        @event_nodes_sequence(style-classes=pk_fk) sequence: BIGINT
+        @event_nodes_node_id(style-classes=pk) node_id: INTEGER
+        @event_nodes_parent_id(style-classes=column) parent_id: INTEGER_NULL
+        @event_nodes_key_utf8(style-classes=column) key_utf8: BYTEA_NULL
+        @event_nodes_array_index(style-classes=column) array_index: INTEGER_NULL
+        @event_nodes_value_kind(style-classes=column) value_kind: TEXT
+        @event_nodes_bool_value(style-classes=column) bool_value: BOOLEAN_NULL
+        @event_nodes_int_value(style-classes=column) int_value: BIGINT_NULL
+        @event_nodes_uint_value(style-classes=column) uint_value: NUMERIC_20_0_NULL
+        @event_nodes_float_value(style-classes=column) float_value: DOUBLE_PRECISION_NULL
+        @event_nodes_text_utf8(style-classes=column) text_utf8: BYTEA_NULL
+    }
+    class request_scopes(label="request_scopes\nPK: request_id, scope_id"; style-classes=table) <<table>> {
+        @request_scopes_request_id(style-classes=pk_fk) request_id: TEXT
+        @request_scopes_scope_id(style-classes=pk) scope_id: TEXT
+    }
+    class request_nodes(label="request_nodes\nPK: request_id, node_id"; style-classes=table) <<table>> {
+        @request_nodes_request_id(style-classes=pk_fk) request_id: TEXT
+        @request_nodes_node_id(style-classes=pk) node_id: INTEGER
+        @request_nodes_parent_id(style-classes=column) parent_id: INTEGER_NULL
+        @request_nodes_key_utf8(style-classes=column) key_utf8: BYTEA_NULL
+        @request_nodes_array_index(style-classes=column) array_index: INTEGER_NULL
+        @request_nodes_value_kind(style-classes=column) value_kind: TEXT
+        @request_nodes_bool_value(style-classes=column) bool_value: BOOLEAN_NULL
+        @request_nodes_int_value(style-classes=column) int_value: BIGINT_NULL
+        @request_nodes_uint_value(style-classes=column) uint_value: NUMERIC_20_0_NULL
+        @request_nodes_float_value(style-classes=column) float_value: DOUBLE_PRECISION_NULL
+        @request_nodes_text_utf8(style-classes=column) text_utf8: BYTEA_NULL
+    }
+    class project_sync_sources(label="project_sync_sources\nPK: project_id, source_key"; style-classes=table) <<table>> {
+        @project_sync_sources_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_sync_sources_source_key(style-classes=pk) source_key: TEXT
+        @project_sync_sources_observed_oid(style-classes=column) observed_oid: TEXT_NULL
+        @project_sync_sources_replaced_oid(style-classes=column) replaced_oid: TEXT_NULL
+    }
+    class project_sync_conflicts(label="project_sync_conflicts\nPK: project_id, position"; style-classes=table) <<table>> {
+        @project_sync_conflicts_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_sync_conflicts_position(style-classes=pk) position: BIGINT
+        @project_sync_conflicts_oid(style-classes=column) oid: TEXT
+    }
+    class project_sync_runner_state(label="project_sync_runner_state\nPK: project_id, runner_key"; style-classes=table) <<table>> {
+        @project_sync_runner_state_project_id(style-classes=pk_fk) project_id: TEXT
+        @project_sync_runner_state_runner_key(style-classes=pk) runner_key: TEXT
+        @project_sync_runner_state_blocked_reason(style-classes=column) blocked_reason: TEXT_NULL
+        @project_sync_runner_state_repair_request(style-classes=column) repair_request: TEXT_NULL
+    }
+    class excerpt_messages(label="excerpt_messages\nPK: command_id, position\nUQ: command_id, message_id"; style-classes=table) <<table>> {
+        @excerpt_messages_command_id(style-classes=pk_fk) command_id: TEXT
+        @excerpt_messages_position(style-classes=pk) position: SMALLINT
+        @excerpt_messages_message_id(style-classes=column) message_id: TEXT
+        @excerpt_messages_kind(style-classes=column) kind: TEXT
+        @excerpt_messages_content_utf8(style-classes=column) content_utf8: BYTEA
+        @excerpt_messages_truncated(style-classes=column) truncated: BOOLEAN
+    }
+    class live_mcp_runners(label="live_mcp_runners\nPK: runner_id"; style-classes=runtime) <<table>> {
+        @live_mcp_runners_runner_id(style-classes=pk) runner_id: TEXT
+        @live_mcp_runners_seen_ms(style-classes=column) seen_ms: BIGINT
+        @live_mcp_runners_remote(style-classes=column) remote: BIGINT
+    }
+    class live_automatic_runners(label="live_automatic_runners\nPK: runner_id"; style-classes=runtime) <<table>> {
+        @live_automatic_runners_runner_id(style-classes=pk) runner_id: TEXT
+        @live_automatic_runners_seen_ms(style-classes=column) seen_ms: BIGINT
+        @live_automatic_runners_local_source(style-classes=column) local_source: BIGINT
+        @live_automatic_runners_checkpoint(style-classes=column) checkpoint: BIGINT
+        @live_automatic_runners_server_runner(style-classes=column) server_runner: BIGINT
+    }
+    class automatic_runner_contacts(label="automatic_runner_contacts\nPK: runner_id"; style-classes=runtime) <<table>> {
+        @automatic_runner_contacts_runner_id(style-classes=pk) runner_id: TEXT
+        @automatic_runner_contacts_seen_ms(style-classes=column) seen_ms: BIGINT
+    }
+    class native_runner_boots(label="native_runner_boots\nPK: runner_id"; style-classes=runtime) <<table>> {
+        @native_runner_boots_runner_id(style-classes=pk) runner_id: TEXT
+        @native_runner_boots_machine(style-classes=column) machine: TEXT
+        @native_runner_boots_boot(style-classes=column) boot: TEXT
+    }
+    class project_sync_ready(label="project_sync_ready\nPK: project_id, runner_id"; style-classes=runtime) <<table>> {
+        @project_sync_ready_project_id(style-classes=pk) project_id: TEXT
+        @project_sync_ready_runner_id(style-classes=pk) runner_id: TEXT
+        @project_sync_ready_oid(style-classes=column) oid: TEXT_NULL
+        @project_sync_ready_seen_ms(style-classes=column) seen_ms: BIGINT_NULL
+    }
+    @fk_projects_0 projects "0..*" -- "0..1" input_blobs : logo_digest = digest
+    @fk_tickets_0 tickets "0..*" -- "1" projects : project_id = id
+    @fk_tickets_1 tickets "0..*" -- "0..1" commands : execution_command = id
+    @fk_tickets_2 tickets "0..*" -- "0..1" commands : requested_session = id
+    @fk_streams_0 streams "0..*" -- "1" projects : project_id = id
+    @fk_streams_1 streams "0..*" -- "0..1" commands : checkpoint_command = id
+    @fk_stream_tickets_0 stream_tickets "0..*" -- "1" streams : stream_id = id
+    @fk_stream_tickets_1 stream_tickets "0..1" -- "1" tickets : ticket_id = id
+    @fk_commands_0 commands "0..*" -- "1" streams : stream_id = id
+    @fk_questions_0 questions "0..*" -- "1" commands : command_id = id
+    @fk_controls_0 controls "0..1" -- "1" streams : stream_id = id
+    @fk_controls_1 controls "0..*" -- "0..1" commands : command_id = id
+    @fk_excerpts_0 excerpts "0..1" -- "1" commands : command_id = id
+    @fk_knowledge_0 knowledge "0..*" -- "0..1" tickets : ticket_id = id
+    @fk_knowledge_1 knowledge "0..*" -- "1" projects : project_id = id
+    @fk_knowledge_2 knowledge "0..*" -- "0..1" knowledge : supersedes = id
+    @fk_knowledge_3 knowledge "0..*" -- "0..1" knowledge : superseded_by = id
+    @fk_knowledge_4 knowledge "0..*" -- "0..1" commands : source_command = id
+    @fk_archive_status_0 archive_status "0..1" -- "1" commands : command_id = id
+    @fk_archive_messages_0 archive_messages "0..*" -- "1" commands : command_id = id
+    @fk_compactions_0 compactions "0..*" -- "1" commands : command_id = id
+    @fk_session_closures_0 session_closures "0..1" -- "1" commands : root_command_id = id
+    @fk_supervisor_policies_0 supervisor_policies "0..1" -- "1" streams : stream_id = id
+    @fk_supervisor_policies_1 supervisor_policies "0..1" -- "1" projects : project_id = id
+    @fk_supervisor_evaluations_0 supervisor_evaluations "0..*" -- "1" commands : target_command_id = id
+    @fk_supervisor_evaluations_1 supervisor_evaluations "0..*" -- "1" projects : project_id = id
+    @fk_supervisor_evaluations_2 supervisor_evaluations "0..1" -- "1" commands : command_id = id
+    @fk_runtime_terminations_0 runtime_terminations "0..*" -- "1" streams : stream_id = id
+    @fk_runtime_terminations_1 runtime_terminations "0..1" -- "1" commands : command_id = id
+    @fk_runtime_bindings_0 runtime_bindings "0..1" -- "1" commands : command_id = id
+    @fk_checkpoints_0 checkpoints "0..1" -- "1" commands : command_id = id
+    @fk_checkpoints_1 checkpoints "0..*" -- "1" projects : project_id = id
+    @fk_checkpoints_2 checkpoints "0..*" -- "1" streams : stream_id = id
+    @fk_checkpoints_3 checkpoints "0..*" -- "0..1" commands : predecessor_command = id
+    @fk_checkpoint_bundles_0 checkpoint_bundles "0..1" -- "1" checkpoints : command_id = command_id
+    @fk_reviews_0 reviews "0..1" -- "1" commands : command_id = id
+    @fk_reviews_1 reviews "0..*" -- "0..1" commands : checkpoint_command = id
+    @fk_reviews_2 reviews "0..*" -- "0..1" commands : review_command = id
+    @fk_scheduler_policies_0 scheduler_policies "0..1" -- "1" projects : project_id = id
+    @fk_scheduler_runs_0 scheduler_runs "0..*" -- "0..1" commands : agent_id = id
+    @fk_scheduler_runs_1 scheduler_runs "0..*" -- "1" commands : prepare_id = id
+    @fk_scheduler_runs_2 scheduler_runs "0..*" -- "1" streams : stream_id = id
+    @fk_scheduler_runs_3 scheduler_runs "0..1" -- "1" tickets : ticket_id = id
+    @fk_question_evaluations_0 question_evaluations "0..1" -- "1" questions : question_id = id
+    @fk_memory_evaluations_0 memory_evaluations "0..1" -- "1" commands : source_command_id = id
+    @fk_hosted_reviews_0 hosted_reviews "0..1" -- "1" commands : command_id = id
+    @fk_token_budgets_0 token_budgets "0..1" -- "1" projects : project_id = id
+    @fk_archive_blobs_0 archive_blobs "0..*" -- "1" commands : command_id = id
+    @fk_archive_blob_chunks_0 archive_blob_chunks "0..*" -- "1" archive_blobs : command_id, sha256 = command_id, sha256
+    @fk_notification_reads_0 notification_reads "0..*" -- "1" notifications : notification_id = id
+    @fk_task_edits_0 task_edits "0..1" -- "1" tickets : ticket_id = id
+    @fk_ticket_counters_0 ticket_counters "0..1" -- "1" projects : project_id = id
+    @fk_project_key_aliases_0 project_key_aliases "0..*" -- "1" projects : project_id = id
+    @fk_project_model_settings_0 project_model_settings "0..1" -- "1" projects : project_id = id
+    @fk_task_models_0 task_models "0..1" -- "1" tickets : ticket_id = id
+    @fk_project_skills_0 project_skills "0..1" -- "1" projects : project_id = id
+    @fk_task_skills_0 task_skills "0..1" -- "1" tickets : ticket_id = id
+    @fk_project_local_mcps_0 project_local_mcps "0..1" -- "1" projects : project_id = id
+    @fk_task_local_mcps_0 task_local_mcps "0..1" -- "1" tickets : ticket_id = id
+    @fk_workspace_recoveries_0 workspace_recoveries "0..*" -- "1" tickets : ticket_id = id
+    @fk_workspace_recoveries_1 workspace_recoveries "0..1" -- "1" commands : command_id = id
+    @fk_directs_0 directs "0..1" -- "0..1" streams : stream_id = id
+    @fk_directs_1 directs "0..*" -- "1" projects : project_id = id
+    @fk_direct_intents_0 direct_intents "0..1" -- "1" tickets : ticket_id = id
+    @fk_direct_intents_1 direct_intents "0..1" -- "1" questions : question_id = id
+    @fk_deleted_intents_0 deleted_intents "0..1" -- "1" tickets : ticket_id = id
+    @fk_validations_0 validations "0..1" -- "0..1" commands : rework_id = id
+    @fk_validations_1 validations "0..1" -- "1" commands : reviewer_id = id
+    @fk_validations_2 validations "0..*" -- "1" tickets : ticket_id = id
+    @fk_validations_3 validations "0..*" -- "1" commands : source_id = id
+    @fk_validation_controllers_0 validation_controllers "0..1" -- "1" streams : stream_id = id
+    @fk_validation_controllers_1 validation_controllers "0..*" -- "1" projects : project_id = id
+    @fk_draft_resets_0 draft_resets "0..1" -- "1" commands : root_id = id
+    @fk_draft_resets_1 draft_resets "0..1" -- "1" streams : stream_id = id
+    @fk_draft_resets_2 draft_resets "0..*" -- "1" tickets : ticket_id = id
+    @fk_draft_resets_3 draft_resets "0..*" -- "1" commands : command_id = id
+    @fk_android_push_delivered_0 android_push_delivered "0..*" -- "1" android_push_devices : device = id
+    @fk_delivery_retries_0 delivery_retries "0..*" -- "1" tickets : ticket_id = id
+    @fk_manual_sessions_0 manual_sessions "0..*" -- "0..1" commands : review_source = id
+    @fk_manual_sessions_1 manual_sessions "0..*" -- "1" tickets : ticket_id = id
+    @fk_manual_sessions_2 manual_sessions "0..1" -- "1" streams : stream_id = id
+    @fk_manual_sessions_3 manual_sessions "0..1" -- "1" commands : root_id = id
+    @fk_manual_session_turns_0 manual_session_turns "0..*" -- "1" manual_sessions : root_id = root_id
+    @fk_manual_session_turns_1 manual_session_turns "0..1" -- "1" commands : command_id = id
+    @fk_project_releases_0 project_releases "0..*" -- "1" projects : project_id = id
+    @fk_release_agents_0 release_agents "0..1" -- "1" directs : direct_id = id
+    @fk_release_agents_1 release_agents "0..1" -- "1" projects : project_id = id
+    @fk_deferred_manual_turns_0 deferred_manual_turns "0..1" -- "1" manual_sessions : root_id = root_id
+    @fk_session_prompt_queue_0 session_prompt_queue "0..*" -- "1" commands : command_id = id
+    @fk_session_prompt_queue_seals_0 session_prompt_queue_seals "0..1" -- "1" commands : command_id = id
+    @fk_project_sync_0 project_sync "0..1" -- "1" projects : project_id = id
+    @fk_input_purge_commands_0 input_purge_commands "0..*" -- "1" input_purges : ticket_id = ticket_id
+    @fk_input_purge_jobs_0 input_purge_jobs "0..*" -- "1" input_purges : ticket_id = ticket_id
+    @fk_input_purge_job_commands_0 input_purge_job_commands "0..*" -- "1" input_purge_jobs : request_id = request_id
+    @fk_project_runner_bindings_0 project_runner_bindings "0..*" -- "1" projects : project_id = id
+    @fk_project_mirrors_0 project_mirrors "0..*" -- "1" projects : project_id = id
+    @fk_project_setups_0 project_setups "0..1" -- "1" projects : project_id = id
+    @fk_project_harness_instructions_0 project_harness_instructions "0..*" -- "1" project_setups : project_id = project_id
+    @fk_scheduler_policy_runners_0 scheduler_policy_runners "0..*" -- "1" scheduler_policies : project_id = project_id
+    @fk_stream_memberships_0 stream_memberships "0..*" -- "1" streams : stream_id = id
+    @fk_stream_memberships_1 stream_memberships "0..*" -- "1" tickets : ticket_id = id
+    @fk_ticket_dependencies_0 ticket_dependencies "0..*" -- "1" tickets : ticket_id = id
+    @fk_ticket_dependencies_1 ticket_dependencies "0..*" -- "1" tickets : dependency_id = id
+    @fk_ticket_attachments_0 ticket_attachments "0..*" -- "1" tickets : ticket_id = id
+    @fk_ticket_attachments_1 ticket_attachments "0..*" -- "1" input_blobs : blob_digest = digest
+    @fk_command_agents_0 command_agents "0..1" -- "1" commands : command_id = id
+    @fk_command_agents_1 command_agents "0..*" -- "0..1" tickets : review_of = id
+    @fk_command_agents_2 command_agents "0..*" -- "0..1" commands : review_source = id
+    @fk_command_agents_3 command_agents "0..*" -- "0..1" commands : continuation_root = id
+    @fk_command_agents_4 command_agents "0..*" -- "0..1" commands : continuation_previous = id
+    @fk_command_repo_skills_0 command_repo_skills "0..*" -- "1" command_agents : command_id = command_id
+    @fk_command_factory_skills_0 command_factory_skills "0..*" -- "1" command_agents : command_id = command_id
+    @fk_command_local_mcps_0 command_local_mcps "0..*" -- "1" command_agents : command_id = command_id
+    @fk_command_mcp_arguments_0 command_mcp_arguments "0..*" -- "1" command_local_mcps : command_id, mcp_position = command_id, position
+    @fk_command_mcp_runners_0 command_mcp_runners "0..*" -- "1" command_local_mcps : command_id, mcp_position = command_id, position
+    @fk_command_remote_mcps_0 command_remote_mcps "0..*" -- "1" command_agents : command_id = command_id
+    @fk_command_attachments_0 command_attachments "0..*" -- "1" command_agents : command_id = command_id
+    @fk_command_attachments_1 command_attachments "0..*" -- "1" input_blobs : blob_digest = digest
+    @fk_command_workspaces_0 command_workspaces "0..1" -- "1" commands : command_id = id
+    @fk_command_workspaces_1 command_workspaces "0..*" -- "1" projects : project_id = id
+    @fk_command_workspaces_2 command_workspaces "0..*" -- "0..1" commands : checkpoint_command = id
+    @fk_command_progress_0 command_progress "0..1" -- "1" commands : command_id = id
+    @fk_command_results_0 command_results "0..1" -- "1" commands : command_id = id
+    @fk_command_results_1 command_results "0..*" -- "0..1" commands : review_checkpoint = id
+    @fk_command_results_2 command_results "0..*" -- "0..1" commands : review_command = id
+    @fk_command_harness_instructions_0 command_harness_instructions "0..*" -- "1" command_workspaces : command_id = command_id
+    @fk_runtime_termination_bindings_0 runtime_termination_bindings "0..1" -- "1" runtime_terminations : termination_command_id = command_id
+    @fk_runtime_termination_results_0 runtime_termination_results "0..1" -- "1" runtime_terminations : command_id = command_id
+    @fk_runtime_termination_results_1 runtime_termination_results "0..*" -- "0..1" commands : review_checkpoint = id
+    @fk_runtime_termination_results_2 runtime_termination_results "0..*" -- "0..1" commands : review_command = id
+    @fk_checkpoint_source_commands_0 checkpoint_source_commands "0..*" -- "1" checkpoints : command_id = command_id
+    @fk_checkpoint_source_commands_1 checkpoint_source_commands "0..*" -- "1" commands : source_id = id
+    @fk_checkpoint_context_tickets_0 checkpoint_context_tickets "0..*" -- "1" checkpoints : command_id = command_id
+    @fk_checkpoint_context_tickets_1 checkpoint_context_tickets "0..*" -- "1" tickets : ticket_id = id
+    @fk_checkpoint_removal_proofs_0 checkpoint_removal_proofs "0..*" -- "1" checkpoints : command_id = command_id
+    @fk_project_release_attributes_0 project_release_attributes "0..*" -- "1" project_releases : release_id = id
+    @fk_factory_model_access_models_0 factory_model_access_models "0..*" -- "1" factory_model_accesses : access_id = access_id
+    @fk_project_repo_skills_0 project_repo_skills "0..*" -- "1" project_skills : project_id = project_id
+    @fk_project_factory_skills_0 project_factory_skills "0..*" -- "1" project_skills : project_id = project_id
+    @fk_task_repo_skills_0 task_repo_skills "0..*" -- "1" task_skills : ticket_id = ticket_id
+    @fk_task_factory_skills_0 task_factory_skills "0..*" -- "1" task_skills : ticket_id = ticket_id
+    @fk_factory_skill_files_0 factory_skill_files "0..*" -- "1" factory_skill_versions : skill_id, version = id, version
+    @fk_local_mcp_arguments_0 local_mcp_arguments "0..*" -- "1" local_mcp_entries : mcp_id = mcp_id
+    @fk_local_mcp_runners_0 local_mcp_runners "0..*" -- "1" local_mcp_entries : mcp_id = mcp_id
+    @fk_project_mcp_grants_0 project_mcp_grants "0..*" -- "1" project_local_mcps : project_id = project_id
+    @fk_task_mcp_entries_0 task_mcp_entries "0..*" -- "1" task_local_mcps : ticket_id = ticket_id
+    @fk_task_mcp_arguments_0 task_mcp_arguments "0..*" -- "1" task_mcp_entries : ticket_id, mcp_position = ticket_id, position
+    @fk_task_mcp_runners_0 task_mcp_runners "0..*" -- "1" task_mcp_entries : ticket_id, mcp_position = ticket_id, position
+    @fk_task_remote_mcps_0 task_remote_mcps "0..*" -- "1" task_local_mcps : ticket_id = ticket_id
+    @fk_task_optional_mcps_0 task_optional_mcps "0..*" -- "1" task_local_mcps : ticket_id = ticket_id
+    @fk_direct_optional_mcps_0 direct_optional_mcps "0..*" -- "1" directs : direct_id = id
+    @fk_direct_pending_turns_0 direct_pending_turns "0..1" -- "1" directs : direct_id = id
+    @fk_direct_pending_attachments_0 direct_pending_attachments "0..*" -- "1" direct_pending_turns : direct_id = direct_id
+    @fk_direct_pending_attachments_1 direct_pending_attachments "0..*" -- "1" input_blobs : blob_digest = digest
+    @fk_direct_pending_local_mcps_0 direct_pending_local_mcps "0..*" -- "1" direct_pending_turns : direct_id = direct_id
+    @fk_direct_pending_mcp_arguments_0 direct_pending_mcp_arguments "0..*" -- "1" direct_pending_local_mcps : direct_id, mcp_position = direct_id, position
+    @fk_direct_pending_mcp_runners_0 direct_pending_mcp_runners "0..*" -- "1" direct_pending_local_mcps : direct_id, mcp_position = direct_id, position
+    @fk_direct_pending_remote_mcps_0 direct_pending_remote_mcps "0..*" -- "1" direct_pending_turns : direct_id = direct_id
+    @fk_draft_reset_mergers_0 draft_reset_mergers "0..*" -- "1" draft_resets : request_id = request_id
+    @fk_draft_reset_mergers_1 draft_reset_mergers "0..*" -- "1" commands : command_id = id
+    @fk_session_prompt_queue_attachments_0 session_prompt_queue_attachments "0..*" -- "1" session_prompt_queue : sequence = sequence
+    @fk_session_prompt_queue_attachments_1 session_prompt_queue_attachments "0..*" -- "1" input_blobs : blob_digest = digest
+    @fk_deferred_turn_workspaces_0 deferred_turn_workspaces "0..1" -- "1" deferred_manual_turns : root_id = root_id
+    @fk_deferred_turn_agents_0 deferred_turn_agents "0..1" -- "1" deferred_manual_turns : root_id = root_id
+    @fk_deferred_turn_repo_skills_0 deferred_turn_repo_skills "0..*" -- "1" deferred_turn_agents : root_id = root_id
+    @fk_deferred_turn_factory_skills_0 deferred_turn_factory_skills "0..*" -- "1" deferred_turn_agents : root_id = root_id
+    @fk_deferred_turn_local_mcps_0 deferred_turn_local_mcps "0..*" -- "1" deferred_turn_agents : root_id = root_id
+    @fk_deferred_turn_mcp_arguments_0 deferred_turn_mcp_arguments "0..*" -- "1" deferred_turn_local_mcps : root_id, mcp_position = root_id, position
+    @fk_deferred_turn_mcp_runners_0 deferred_turn_mcp_runners "0..*" -- "1" deferred_turn_local_mcps : root_id, mcp_position = root_id, position
+    @fk_deferred_turn_remote_mcps_0 deferred_turn_remote_mcps "0..*" -- "1" deferred_turn_agents : root_id = root_id
+    @fk_deferred_turn_attachments_0 deferred_turn_attachments "0..*" -- "1" deferred_turn_agents : root_id = root_id
+    @fk_deferred_turn_attachments_1 deferred_turn_attachments "0..*" -- "1" input_blobs : blob_digest = digest
+    @fk_task_routing_candidates_0 task_routing_candidates "0..*" -- "1" task_routing : ticket_id = ticket_id
+    @fk_task_title_candidates_0 task_title_candidates "0..*" -- "1" task_title_runs : ticket_id = ticket_id
+    @fk_memory_evaluation_candidates_0 memory_evaluation_candidates "0..*" -- "1" memory_evaluations : source_command_id = source_command_id
+    @fk_question_payload_nodes_0 question_payload_nodes "0..*" -- "1" questions : question_id = id
+    @fk_question_answer_nodes_0 question_answer_nodes "0..*" -- "1" questions : question_id = id
+    @fk_archive_message_file_refs_0 archive_message_file_refs "0..*" -- "1" archive_messages : sequence = sequence
+    @fk_archive_message_nodes_0 archive_message_nodes "0..*" -- "1" archive_messages : sequence = sequence
+    @fk_event_input_hashes_0 event_input_hashes "0..*" -- "1" events : sequence = sequence
+    @fk_event_nodes_0 event_nodes "0..*" -- "1" events : sequence = sequence
+    @fk_request_scopes_0 request_scopes "0..*" -- "1" requests : request_id = id
+    @fk_request_nodes_0 request_nodes "0..*" -- "1" requests : request_id = id
+    @fk_project_sync_sources_0 project_sync_sources "0..*" -- "1" project_sync : project_id = project_id
+    @fk_project_sync_conflicts_0 project_sync_conflicts "0..*" -- "1" project_sync : project_id = project_id
+    @fk_project_sync_runner_state_0 project_sync_runner_state "0..*" -- "1" project_sync : project_id = project_id
+    @fk_excerpt_messages_0 excerpt_messages "0..*" -- "1" excerpts : command_id = command_id
+    // Application relation, no SQL FK: crates/factoryd/src/store/input_purges.rs :: ticket_id
+    @logical_0 input_purges "0..1" -- "0..1" tickets : LOGICAL ticket_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/input_purges.rs :: intent_input_commands
+    @logical_1 intent_input_commands "0..*" -- "0..1" tickets : LOGICAL ticket_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/input_purges.rs :: known.command_id=c.id
+    @logical_2 intent_input_commands "0..*" -- "0..1" commands : LOGICAL command_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/question_orchestrator.rs :: project_id=$1
+    @logical_3 orchestrators "0..1" -- "0..1" projects : LOGICAL project_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/validation.rs :: s.id=o.stream_id
+    @logical_4 orchestrators "0..*" -- "0..1" streams : LOGICAL stream_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/scheduler.rs :: c.id=r.command_id
+    @logical_5 local_project_recovery "0..1" -- "0..1" commands : LOGICAL command_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/scheduler.rs :: new.id.to_string()
+    @logical_6 local_project_recovery "0..*" -- "0..1" commands : LOGICAL replacement_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/validation.rs :: h.project_id=t.project_id
+    @logical_7 publication_recovery_holds "0..1" -- "0..1" projects : LOGICAL project_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/tasks.rs :: WHERE command_id=$1
+    @logical_8 publication_recovery_holds "0..1" -- "0..1" commands : LOGICAL command_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/routing.rs :: t.id=r.ticket_id
+    @logical_9 task_routing "0..1" -- "0..1" tickets : LOGICAL ticket_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/task_history.rs :: SELECT command_id FROM task_routing
+    @logical_10 task_routing "0..*" -- "0..1" commands : LOGICAL command_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/routing.rs :: r.ticket_id=t.id
+    @logical_11 task_title_runs "0..1" -- "0..1" tickets : LOGICAL ticket_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/structured_storage.rs :: value.get("project_id")
+    @logical_12 events "0..*" -- "0..1" projects : LOGICAL project_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/structured_storage.rs :: .get("ticket_id")
+    @logical_13 events "0..*" -- "0..1" tickets : LOGICAL ticket_id = id
+    // Application relation, no SQL FK: crates/factoryd/src/store/structured_storage.rs :: value.get("command_id")
+    @logical_14 events "0..*" -- "0..1" commands : LOGICAL command_id = id
+}
+layout {
+}
+styling {
+    node.table {
+        fill: "#172331"
+        border-color: "#68a7da"
+        color: "#e5edf5"
+        font-size: 13
+        padding: 18
+    }
+    node.runtime {
+        fill: "#29243a"
+        border-color: "#b49ae8"
+        color: "#e5edf5"
+        font-size: 13
+        padding: 18
+    }
+    member.pk {
+        color: "#76c6ff"
+    }
+    member.fk {
+        color: "#ffcb77"
+    }
+    member.pk_fk {
+        color: "#d5b3ff"
+    }
+    relation[logical_0] {
+        color: "#b49ae8"
+    }
+    relation[logical_1] {
+        color: "#b49ae8"
+    }
+    relation[logical_2] {
+        color: "#b49ae8"
+    }
+    relation[logical_3] {
+        color: "#b49ae8"
+    }
+    relation[logical_4] {
+        color: "#b49ae8"
+    }
+    relation[logical_5] {
+        color: "#b49ae8"
+    }
+    relation[logical_6] {
+        color: "#b49ae8"
+    }
+    relation[logical_7] {
+        color: "#b49ae8"
+    }
+    relation[logical_8] {
+        color: "#b49ae8"
+    }
+    relation[logical_9] {
+        color: "#b49ae8"
+    }
+    relation[logical_10] {
+        color: "#b49ae8"
+    }
+    relation[logical_11] {
+        color: "#b49ae8"
+    }
+    relation[logical_12] {
+        color: "#b49ae8"
+    }
+    relation[logical_13] {
+        color: "#b49ae8"
+    }
+    relation[logical_14] {
+        color: "#b49ae8"
+    }
+    relation {
+        color: "#7295b5"
+        font-size: 11
+    }
+}

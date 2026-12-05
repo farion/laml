@@ -185,3 +185,36 @@ fn narrow_or_blocked_docks_do_not_invent_an_acceptable_route() {
     assert!(route(&d, &boxes, &s).is_none());
     assert!(paths(&d, 0, &boxes, &[], 32., false).next().is_none());
 }
+
+#[test]
+fn same_side_parallel_arrow_uses_simple_outer_bow() {
+    for side in ["top", "bottom", "left", "right"] {
+        let placement = if matches!(side, "left" | "right") {
+            " Browser above API\n"
+        } else {
+            ""
+        };
+        let (d, s) = fixture(&format!(
+            "settings {{\n theme: modern-dark\n}}\nsemantics {{\n Browser\n API\n Browser -> API : request\n @Relation1 Browser -> API\n}}\nlayout {{\n{placement} relation[Relation1].source : side={side}\n relation[Relation1].target : side={side}\n}}\n"
+        ));
+        let (boxes, routes) = super::super::place_and_route(&d, &s).unwrap();
+        assert_valid(&d, &boxes, &routes, &s);
+        let points = &routes[1].points;
+        assert_eq!(points.len(), 4, "{side}: simple two-bend bow: {points:?}");
+        let a = points[0];
+        let b = *points.last().unwrap();
+        for p in points {
+            if matches!(side, "top" | "bottom") {
+                assert!(
+                    p.x >= a.x.min(b.x) - 1e-6 && p.x <= a.x.max(b.x) + 1e-6,
+                    "{side}: no lateral backtracking: {points:?}"
+                );
+            } else {
+                assert!(
+                    p.y >= a.y.min(b.y) - 1e-6 && p.y <= a.y.max(b.y) + 1e-6,
+                    "{side}: no vertical backtracking: {points:?}"
+                );
+            }
+        }
+    }
+}

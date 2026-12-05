@@ -26,8 +26,8 @@ fn blocked_exit_expands_spacing_but_preserves_authored_order_and_alignment() {
     let s = StyleSheet::default();
     let before = geometry::place(&d, &s).unwrap();
     assert!(
-        route::route(&d, &before, &s).is_err(),
-        "fixed geometry has a blocked mandatory exit"
+        route::route(&d, &before, &s).is_ok(),
+        "fixed geometry still gets a best-effort connection"
     );
     let (b, r) = route::place_and_route(&d, &s).unwrap();
     assert_eq!(r.len(), 1);
@@ -74,7 +74,7 @@ fn spacing_rescue_also_applies_inside_containers() {
     let d=parse("semantics {\npackage Frame {\n@A A\n@C C\n@B B\n}\n@r A -> B\n}\nlayout {\nA < C : align=center; gap=0\nC < B : align=center; gap=0\nrelation[r].source : side=right\nrelation[r].target : side=left\n}\n").unwrap();
     let s = StyleSheet::default();
     let before = geometry::place(&d, &s).unwrap();
-    assert!(route::route(&d, &before, &s).is_err());
+    assert!(route::route(&d, &before, &s).is_ok());
     let (boxes, routes) = route::place_and_route(&d, &s).unwrap();
     let a = boxes.iter().find(|b| b.id == "A").unwrap();
     let c = boxes.iter().find(|b| b.id == "C").unwrap();
@@ -97,8 +97,18 @@ fn spacing_rescue_cannot_enlarge_an_explicitly_fixed_container() {
     );
     let result = route::place_and_route(&d, &s);
     assert!(
-        result.is_err(),
-        "spacing must not enlarge a fixed frame: {result:?}"
+        result.is_ok(),
+        "fixed frame must get a best-effort connection: {result:?}"
+    );
+    assert_eq!(
+        result
+            .unwrap()
+            .0
+            .iter()
+            .find(|b| b.id == "Frame")
+            .unwrap()
+            .width,
+        400.0
     );
     let after = geometry::place(&d, &s).unwrap();
     assert_eq!(

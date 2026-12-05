@@ -239,6 +239,8 @@ fn compartment_label_occupies_real_checked_geometry() {
     ];
     let err = render_with_mode(&boxes, &routes, TextMode::Embedded).unwrap_err();
     assert!(err.contains("crosses internal structure label"));
+    routes[0].relaxed = true;
+    render_with_mode(&boxes, &routes, TextMode::Embedded).unwrap();
 }
 
 fn first_guide_example(text: &str) -> String {

@@ -96,6 +96,7 @@ mod tests {
     fn old(points: Vec<Point>) -> Route {
         Route {
             source_line: 0,
+            relaxed: false,
             points,
             qualifiers: vec![],
             bridges: vec![],

@@ -45,7 +45,7 @@ pub(super) fn validate(boxes: &[BoxNode], routes: &[Route]) -> Result<(), String
         node.kind == crate::syntax::NodeKind::CompositeStructure && node.is_container
     }) {
         let rect = crate::geometry::composite::internal_label_rect(node)?;
-        if routes.iter().any(|r| {
+        if routes.iter().filter(|r| !r.relaxed).any(|r| {
             r.points
                 .windows(2)
                 .any(|points| crosses(points[0], points[1], rect))

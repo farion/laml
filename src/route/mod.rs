@@ -1,5 +1,4 @@
-//! Bounded first SVG router. Never draws a line through a node or a bare
-//! crossing.
+//! Bounded SVG router with checked search and a final best-effort fallback.
 
 use crate::geometry::BoxNode;
 use crate::syntax::{Diagram, EndPosition, PortSide};
@@ -8,13 +7,16 @@ mod activity_preferred;
 mod attachments;
 mod bridges;
 mod clearance;
+mod congestion;
 mod container_ends;
 mod corridor;
 mod crossing_fallback;
 mod departure;
 mod detours;
+mod diagnostics;
 mod edge_style;
 mod end_labels;
+mod fallback;
 mod fanout;
 mod geometry;
 mod junction_arms;
@@ -39,6 +41,7 @@ mod router;
 mod routing_order;
 mod self_loops;
 mod side_rules;
+mod spatial;
 mod terminal;
 use activity_preferred::{
     activity_action_to_join, activity_control_entry, activity_decision_above_action,
@@ -107,6 +110,9 @@ pub struct Label {
 pub struct Route {
     /// Original declaration line, retained through visibility filtering and route ordering.
     pub source_line: usize,
+    /// Last-resort geometry; render even when it violates routing constraints.
+    #[serde(default)]
+    pub relaxed: bool,
     pub points: Vec<Point>,
     pub qualifiers: Vec<QualifierBox>,
     pub bridges: Vec<Bridge>,

@@ -10,6 +10,7 @@ use crate::{
 
 mod docks;
 mod search;
+pub(super) use search::simple;
 #[cfg(test)]
 mod tests;
 
@@ -110,7 +111,10 @@ pub(super) fn direct(
     for start in starts {
         for end in &ends {
             let (u, v) = (start.stub, end.stub);
-            for x in xs {
+            // Same-side endpoints need a shared track beyond BOTH terminal
+            // stubs, not merely beyond the node envelope (which can turn
+            // back inside the arrowhead's required straight approach).
+            for x in [u.x.min(v.x), u.x.max(v.x)].into_iter().chain(xs) {
                 options.push(vec![
                     start.port,
                     u,
@@ -120,7 +124,7 @@ pub(super) fn direct(
                     end.port,
                 ]);
             }
-            for y in ys {
+            for y in [u.y.min(v.y), u.y.max(v.y)].into_iter().chain(ys) {
                 options.push(vec![
                     start.port,
                     u,
@@ -139,7 +143,7 @@ pub(super) fn direct(
         }
     }
     let mut unique = std::collections::BTreeSet::new();
-    options
+    let mut options: Vec<_> = options
         .into_iter()
         .map(search::simplify)
         .filter(|p| search::simple(p) && contours.normal(p, false))
@@ -150,7 +154,18 @@ pub(super) fn direct(
                     .collect::<Vec<_>>(),
             )
         })
-        .collect()
+        .collect();
+    super::ranking::order(
+        &mut options,
+        previous,
+        boxes,
+        from,
+        to,
+        d.settings.diagram_type == DiagramType::Package,
+        true,
+        None,
+    );
+    options
 }
 
 pub(super) fn paths<'a>(
@@ -165,6 +180,85 @@ pub(super) fn paths<'a>(
         search::Search::new(d, index, boxes, previous, terminal_gap, crossing_free)
     })
     .flatten()
+}
+
+/// Last-resort graph search keeps nodes hard, treating other edges as costs.
+/// Unlike the checked generic corridor router this also serves UML/diagonal
+/// diagrams: permission to draw diagonals does not prohibit orthogonal detours.
+pub(super) fn avoiding_nodes(
+    d: &Diagram,
+    index: usize,
+    boxes: &[BoxNode],
+    previous: &[Route],
+) -> Option<Vec<Point>> {
+    let r = &d.relations[index];
+    let from = boxes.iter().position(|b| b.has_endpoint(&r.from))?;
+    let to = boxes.iter().position(|b| b.has_endpoint(&r.to))?;
+    if from == to {
+        if r.from != boxes[from].id || r.to != boxes[to].id {
+            return None;
+        }
+        let mut loop_diagram = d.clone();
+        let name = format!("__fallback_loop_{index}");
+        loop_diagram.relations[index].name = Some(name.clone());
+        use crate::syntax::{EndPosition, PortSide, RelationEndRule};
+        for (start, end) in [
+            (PortSide::Right, PortSide::Top),
+            (PortSide::Bottom, PortSide::Right),
+            (PortSide::Left, PortSide::Bottom),
+            (PortSide::Top, PortSide::Left),
+        ] {
+            loop_diagram
+                .relation_end_layout
+                .retain(|rule| rule.name != name);
+            for (end, side) in [(EndPosition::Source, start), (EndPosition::Target, end)] {
+                loop_diagram.relation_end_layout.push(RelationEndRule {
+                    name: name.clone(),
+                    end,
+                    side: Some(side),
+                    multiplicity: None,
+                    role: None,
+                    line: r.line,
+                });
+            }
+            if let Some(path) =
+                search::Search::avoiding_nodes(&loop_diagram, index, boxes, previous)
+                    .next()
+                    .or_else(|| {
+                        search::Search::avoiding_nodes(&loop_diagram, index, boxes, &[]).next()
+                    })
+            {
+                return Some(path);
+            }
+        }
+        return None;
+    }
+    search::Search::avoiding_nodes(d, index, boxes, previous)
+        .next()
+        .or_else(|| {
+            (!previous.is_empty())
+                .then(|| search::Search::avoiding_nodes(d, index, boxes, &[]).next())
+                .flatten()
+        })
+        .or_else(|| {
+            let name = r.name.as_deref()?;
+            if !d
+                .relation_end_layout
+                .iter()
+                .any(|rule| rule.name == name && rule.side.is_some())
+            {
+                return None;
+            }
+            // After checked routing has failed, changing a requested face is less
+            // destructive than hiding the line underneath a solid node.
+            let mut relaxed = d.clone();
+            for rule in &mut relaxed.relation_end_layout {
+                if rule.name == name {
+                    rule.side = None;
+                }
+            }
+            search::Search::avoiding_nodes(&relaxed, index, boxes, previous).next()
+        })
 }
 
 pub(super) fn crosses(points: &[Point], previous: &[Route]) -> bool {

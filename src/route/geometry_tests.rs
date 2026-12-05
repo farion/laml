@@ -10,6 +10,7 @@ fn t_junction_is_a_forbidden_unbridged_intersection() {
 fn a_later_route_cannot_pass_through_an_existing_bridge_hump() {
     let mut older = Route {
         source_line: 0,
+        relaxed: false,
         points: vec![p(0.0, 100.0), p(200.0, 100.0)],
         qualifiers: vec![],
         bridges: vec![],
@@ -46,6 +47,7 @@ fn marker_clearance_covers_the_largest_visible_diamond() {
 fn new_routes_do_not_clip_existing_arrowheads() {
     let mut old = Route {
         source_line: 0,
+        relaxed: false,
         points: vec![p(0.0, 100.0), p(200.0, 100.0)],
         qualifiers: vec![],
         bridges: vec![],

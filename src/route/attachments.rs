@@ -36,11 +36,12 @@ fn only_target_touch(points: &[Point], target: &Route) -> bool {
     (dx * ey - dy * ex).abs() > 1e-5 * dx.hypot(dy) * ex.hypot(ey)
 }
 
-pub(super) fn route_attachments(
+pub(super) fn route_attachments_mode(
     diagram: &Diagram,
     boxes: &[BoxNode],
     sheet: &StyleSheet,
     routed: &mut Vec<Route>,
+    best_effort: bool,
 ) -> Result<(), RouteError> {
     for attachment in &diagram.attachments {
         let from = boxes
@@ -73,7 +74,7 @@ pub(super) fn route_attachments(
             _ => 2.0,
         };
         let mut chosen = None;
-        for (segment, length) in lengths {
+        for &(segment, length) in &lengths {
             if length < 32.0 {
                 continue;
             }
@@ -154,6 +155,22 @@ pub(super) fn route_attachments(
                 break;
             }
         }
+        let relaxed = chosen.is_none() && best_effort;
+        if relaxed {
+            let segment = lengths[0].0;
+            let (a, b) = (target.points[segment], target.points[segment + 1]);
+            let anchor = Point {
+                x: (a.x + b.x) / 2.0,
+                y: (a.y + b.y) / 2.0,
+            };
+            chosen = Some((
+                super::fallback::connection(geometry::port(&boxes[from], anchor), anchor),
+                super::bridges::BridgePlan {
+                    events: Vec::new(),
+                    cuts: Vec::new(),
+                },
+            ));
+        }
         let (points, plan) = chosen.ok_or_else(|| RouteError {
             line: attachment.line,
             message: format!(
@@ -165,6 +182,7 @@ pub(super) fn route_attachments(
         let bridges = plan.apply(routed);
         routed.push(Route {
             source_line: attachment.line,
+            relaxed,
             points,
             qualifiers: Vec::new(),
             bridges,

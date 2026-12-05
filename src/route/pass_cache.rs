@@ -8,6 +8,8 @@ use std::collections::BTreeMap;
 type Prefix = Vec<(usize, bool)>;
 #[derive(Default)]
 pub(super) struct PassCache {
+    // Set only on a fresh, final pass after strict routing/spacing retries.
+    pub best_effort: bool,
     pub corridor: bool,
     pub crossing_free: bool,
     entries: BTreeMap<(bool, Prefix), Vec<Route>>,

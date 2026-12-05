@@ -226,6 +226,7 @@ mod tests {
     fn sample() -> Route {
         Route {
             source_line: 0,
+            relaxed: false,
             points: vec![p(0.0, 0.0), p(200.0, 0.0)],
             qualifiers: vec![],
             bridges: vec![],
